@@ -1,5 +1,6 @@
-# Windows-native bootstrap. No Python, Node, Git, or administrator account required.
+﻿# Windows-native bootstrap. No Python, Node, Git, or administrator account required.
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 $engineArguments = $args
 if ($env:PHOTOBOOK_ENGINE) { & $env:PHOTOBOOK_ENGINE @engineArguments; exit $LASTEXITCODE }
 $skillDir = Split-Path -Parent $PSScriptRoot
@@ -12,7 +13,7 @@ $manifest = Join-Path $skillDir "assets/runtime/$platform"
 if (!(Test-Path "$manifest.url") -and !(Test-Path "$manifest.sha256")) {
     $manifest = Join-Path $PSScriptRoot "runtime-$platform"
 }
-if (!(Test-Path "$manifest.url") -or !(Test-Path "$manifest.sha256")) { throw '尚未配置已发布运行包，技能说明下载不等于安装完成。' }
+if (!(Test-Path "$manifest.url") -or !(Test-Path "$manifest.sha256")) { throw "尚未配置已发布运行包：$platform。请查看此平台的支持状态。" }
 $url = (Get-Content "$manifest.url" -Raw).Trim()
 $expected = (Get-Content "$manifest.sha256" -Raw).Trim()
 if ($expected -notmatch '^[0-9a-f]{64}$') { throw '运行包校验值无效。' }

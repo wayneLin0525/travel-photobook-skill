@@ -4,7 +4,13 @@ set -eu
 skill_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 if [ -n "${PHOTOBOOK_ENGINE:-}" ]; then exec "$PHOTOBOOK_ENGINE" "$@"; fi
 case "$(uname -s)-$(uname -m)" in
-  Darwin-arm64) platform=macos-arm64 ;;
+  Darwin-arm64)
+    platform=macos-arm64
+    os_version=$(sw_vers -productVersion)
+    if [ "${os_version%%.*}" -lt 14 ]; then
+      printf '当前运行包需要 macOS 14 或更高版本；检测到 macOS %s。\n' "$os_version" >&2
+      exit 2
+    fi ;;
   Darwin-x86_64) platform=macos-x64 ;;
   Linux-x86_64) platform=linux-x64 ;;
   *) printf '%s\n' '尚未发布此系统/架构的运行包。' >&2; exit 2 ;;
@@ -22,7 +28,7 @@ if [ ! -f "$manifest.url" ] && [ ! -f "$manifest.sha256" ]; then
   manifest="$skill_dir/scripts/runtime-$platform"
 fi
 if [ ! -f "$manifest.url" ] || [ ! -f "$manifest.sha256" ]; then
-  printf '%s\n' '此源码包尚未配置已发布的运行包；不能把技能说明已下载当作安装完成。开发者需先构建运行包并生成发行清单。' >&2; exit 2
+  printf '%s\n' "尚未配置 $platform 的已发布运行包。请查看此平台的支持状态。" >&2; exit 2
 fi
 url=$(cat "$manifest.url"); expected=$(cat "$manifest.sha256")
 case "$url" in
