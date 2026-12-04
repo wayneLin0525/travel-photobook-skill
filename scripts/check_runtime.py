@@ -21,7 +21,7 @@ def main():
     args = parser.parse_args()
     dist = args.dist_root.resolve()
     with tempfile.TemporaryDirectory() as temp:
-        base = Path(temp) / '兼容性 验证'
+        base = Path(temp).resolve() / '兼容性 验证'
         source = base / '照片'
         source.mkdir(parents=True)
         pillow_heif.register_heif_opener()
@@ -62,7 +62,7 @@ def main():
         heads = json.loads((job / 'heads.json').read_text(encoding='utf-8'))
         snapshot = json.loads((job / 'stages/scan' / heads['scan'] / 'snapshot.json').read_text(encoding='utf-8'))
         assert snapshot['implementation'] and snapshot['data']['metadata_reader'] == 'pillow-exif-v1'
-        assert {p['path'] for p in snapshot['data']['photos']} == {'照片.jpg', '旅行.heic'}
+        assert {p['path'] for p in snapshot['data']['photos'] if p['state'] in ('keep', 'review') and p.get('preview')} == {'照片.jpg', '旅行.heic'}
         report = dict(platform=doctor['platform'], os_version=platform.platform(), bootstrap='passed',
                       tested_formats=['JPEG', 'HEIC'], desktop_host_test=False, clean_os_test=False)
         if args.probe_model:

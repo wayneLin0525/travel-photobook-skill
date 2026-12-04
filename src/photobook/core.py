@@ -225,10 +225,14 @@ class Run:
                 failures.append(p['photo_id'])
                 continue
             st=path.stat()
-            signature=[st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns]
+            changed = st.st_ctime_ns
+            if os.name == 'nt':
+                from .windows_files import change_time
+                changed = change_time(path)
+            signature = [st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, changed]
             # Full hashes at initial verification and render/delivery boundaries;
             # intermediate small review calls rehash any changed file identity.
-            if full or previous.get(p['photo_id'])!=signature:
+            if full or changed is None or previous.get(p['photo_id']) != signature:
                 if file_hash(path)!=p['sha256']:failures.append(p['photo_id'])
             stats[p['photo_id']]=signature
         added = sorted(actual - {p['path'] for p in expected})

@@ -1,0 +1,3 @@
+# The offline reader verifies the vendored bytes against upstream checksums.
+src/photobook/web/vendor/page-flip.browser.js -text
+src/photobook/web/vendor/LICENSE.page-flip -text
