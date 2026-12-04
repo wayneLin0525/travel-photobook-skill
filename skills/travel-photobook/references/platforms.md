@@ -4,7 +4,7 @@
 
 - Codex：让其技能安装器从仓库发现`skills/travel-photobook`；使用当前文件、图片和执行工具。可选界面信息在agents/openai.yaml。
 - Claude Code：公共技能可放`.claude/skills/travel-photobook`或个人技能目录；其他Claude聊天/工作环境另外验证。
-- WorkBuddy：桌面端导入发行页的 WorkBuddy 专用包，跨平台桌面测试版见 https://github.com/wayneLin0525/travel-photobook-skill/releases/tag/v0.3.1-beta.1 。通过开放平台上架时，维护者使用 `scripts/build_skill.py --platform workbuddy-market --author <作者>` 生成上传 ZIP。
+- WorkBuddy：桌面端导入发行页的 WorkBuddy 专用包，跨平台桌面测试版见 https://github.com/wayneLin0525/travel-photobook-skill/releases/tag/v0.3.1-beta.2 。通过开放平台上架时，维护者使用 `scripts/build_skill.py --platform workbuddy-market --author <作者>` 生成上传 ZIP。
 - QwenWork / Qwen Code：按各自安装入口导入；两者不是同一宿主。
 - 豆包工作、Muse、Grok Bot：待确认具体版本和真实工具能力，不能仅凭名称声称已通过。
 

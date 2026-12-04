@@ -19,7 +19,7 @@ if ($Child) {
     $launcher = Join-Path $skill 'travel-photobook/scripts/photobook.ps1'
     $source = Join-Path $Directory '测试照片'
     $probe = & $launcher doctor --probe-image (Join-Path $source '旅行.heic') | Out-String | ConvertFrom-Json
-    if ($LASTEXITCODE -ne 0 -or $probe.state -ne 'READY' -or !$probe.model_probe.normalised) { throw 'Model probe failed' }
+    if ($LASTEXITCODE -ne 0 -or $probe.state -ne 'READY' -or !$probe.model_probe.normalised -or $probe.model_probe.model -ne 'clip-vit-b32-visual-int8-v1') { throw 'Model probe failed' }
     $job = & $launcher start $source --output (Join-Path $Directory '成品') --work-root (Join-Path $Directory '任务') | Out-String | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0 -or !$job.job) { throw 'Could not start job' }
     $scan = & $launcher advance $job.job | Out-String | ConvertFrom-Json

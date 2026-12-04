@@ -41,10 +41,6 @@ if [ -f "$manifest.minos" ]; then
   fi
 fi
 version=0.3.0
-# In a source checkout, use the independently built local candidate on this platform.
-repo_root="$skill_dir/../.."
-candidate="$repo_root/dist/$version-$platform/photobook-engine/photobook-engine"
-if [ "${legacy:-}" != "$manifest" ] && [ -f "$repo_root/pyproject.toml" ] && [ -x "$candidate" ]; then exec "$candidate" "$@"; fi
 if [ -n "${PHOTOBOOK_CACHE:-}" ]; then cache=$PHOTOBOOK_CACHE
 elif [ "$(uname -s)" = Darwin ]; then cache="$HOME/Library/Caches/travel-photobook"
 else cache="${XDG_CACHE_HOME:-$HOME/.cache}/travel-photobook"; fi

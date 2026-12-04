@@ -22,7 +22,7 @@ link. Do not describe the complete runtime bundle as MIT.
   are preserved in src/photobook/web/vendor and embedded into final HTML.
 - Pillow-HEIF: BSD-3-Clause; libheif and codec components have their own notices.
   Runtime builds collect installed package licenses for review.
-- OpenCLIP, PyTorch, Pillow, NumPy, OpenCV, ReportLab, and other dependencies retain
+- Pillow, NumPy, ReportLab, PyMuPDF, and other runtime dependencies retain
   their upstream terms. Installed package notices accompany runtime bundles.
 
 The runtime license directory is internal software distribution material. Users
