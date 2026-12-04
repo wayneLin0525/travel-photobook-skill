@@ -7,8 +7,11 @@ link. Do not describe the complete runtime bundle as MIT.
 
 - PDF processing: PyMuPDF / MuPDF, AGPL or a separately obtained commercial
   license. https://pymupdf.readthedocs.io/en/latest/about.html#license-and-copyright
-- Local image encoder: OpenAI CLIP ViT-B/32, MIT. Pinned upstream checkpoint is
-  verified before loading; the license is in src/photobook/resources/LICENSE.CLIP.txt.
+- Local image encoder: OpenAI CLIP ViT-B/32, MIT. The distributed NPZ contains
+  the visual encoder only, with per-output-channel int8 linear weights. The
+  conversion script verifies the original OpenAI checkpoint before extracting
+  weights. Both hashes are recorded in assets.json. The runtime verifies the
+  NPZ hash before loading it. See src/photobook/resources/LICENSE.CLIP.txt.
   https://github.com/openai/CLIP
 - Previous development snapshots used MobileCLIP2 under apple-amlr. Those weights
   and private caches are not part of this project or its default installer.

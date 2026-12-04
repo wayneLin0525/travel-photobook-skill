@@ -76,7 +76,7 @@ def require(ok, message):
 
 def environment():
     packages = {}
-    for name in ['pillow', 'numpy', 'torch', 'open_clip_torch', 'opencv-python-headless', 'reportlab', 'pymupdf']:
+    for name in ['pillow', 'numpy', 'reportlab', 'pymupdf']:
         try: packages[name] = importlib.metadata.version(name)
         except importlib.metadata.PackageNotFoundError: packages[name] = None
     return dict(python=platform.python_version(), platform=platform.platform(), packages=packages)

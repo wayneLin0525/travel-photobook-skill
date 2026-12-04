@@ -1,5 +1,4 @@
 from __future__ import annotations
-import os
 from pathlib import Path
 import numpy as np
 from .core import file_hash, fingerprint, write, require, environment
@@ -11,31 +10,21 @@ PRETRAINED = 'openai'
 
 
 def load_model(cache=None):
-    import torch
-    import open_clip
-    torch.set_num_threads(min(4, os.cpu_count() or 1))
+    from .visual_encoder import VisualEncoder
     weights, spec = model_asset(cache)
-    model, _, preprocess = open_clip.create_model_and_transforms(
-        spec['architecture'], pretrained=str(weights), device='cpu', weights_only=False)
-    model.eval()
+    model = VisualEncoder(weights)
     provenance = dict(model=spec['architecture'], model_id=spec['id'], pretrained=spec['pretrained'],
-                      backend='cpu', source=spec['url'], license=spec['license'],
-                      weights=[dict(filename=weights.name, sha256=file_hash(weights))],
-                      preprocess=str(preprocess), environment=environment())
+                      backend='numpy-cpu-int8-weights', source=spec['url'], license=spec['license'],
+                      weights=[dict(filename=weights.name, sha256=spec['sha256'])],
+                      preprocess='RGB / shortest edge 224 bicubic / center crop / OpenAI CLIP mean and std',
+                      environment=environment())
     write(weights.parent / 'model-provenance.json', provenance)
-    return model, preprocess, provenance
+    return model, provenance
 
 
 def encode_paths(paths, cache=None):
-    import torch
-    model, preprocess, provenance = load_model(cache)
-    vectors = []
-    for path in paths:
-        with torch.inference_mode():
-            v = model.encode_image(preprocess(open_photo(path)).unsqueeze(0))
-            v = v / v.norm(dim=-1, keepdim=True).clamp(min=1e-8)
-        vectors.append(v[0].cpu().numpy().astype('float32'))
-    return np.stack(vectors), provenance
+    model, provenance = load_model(cache)
+    return np.stack([model(open_photo(path)) for path in paths]), provenance
 
 
 def embed(run, model_cache=None, *, limit=None):
@@ -43,8 +32,7 @@ def embed(run, model_cache=None, *, limit=None):
     run.verify_sources()
     ids = run.snapshot('screen')['data']['active']
     require(ids, '没有可分析照片')
-    import torch
-    model, preprocess, provenance = load_model(model_cache)
+    model, provenance = load_model(model_cache)
     key = fingerprint(dict(model=provenance['model_id'], weights=provenance['weights'],
                            preprocess=provenance['preprocess'], environment=provenance['environment']))
     photos = run.photos(); vectors = []; computed = 0
@@ -56,9 +44,7 @@ def embed(run, model_cache=None, *, limit=None):
             if limit is not None and computed >= limit:
                 return dict(pending=True, completed=i, total=len(ids))
             require(file_hash(run.source / p['path']) == p['sha256'], '编码前源文件已变化：' + pid)
-            with torch.inference_mode():
-                v = model.encode_image(preprocess(open_photo(run.source / p['path'])).unsqueeze(0))
-                v = (v / v.norm(dim=-1, keepdim=True).clamp(min=1e-8))[0].cpu().numpy().astype('float32')
+            v = model(open_photo(run.source / p['path']))
             path.parent.mkdir(parents=True, exist_ok=True)
             tmp = path.with_suffix('.tmp')
             with tmp.open('wb') as f:

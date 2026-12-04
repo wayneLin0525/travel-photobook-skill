@@ -3,21 +3,12 @@ pillow==13.0.0
 pillow-heif==1.8.1
 numpy==2.5.4; sys_platform != "darwin" or platform_machine != "x86_64"
 numpy==1.26.4; sys_platform == "darwin" and platform_machine == "x86_64"
-opencv-python-headless==5.0.0.93; sys_platform != "darwin" or platform_machine != "x86_64"
-opencv-python-headless==4.11.0.86; sys_platform == "darwin" and platform_machine == "x86_64"
-imagehash==4.3.2
 reportlab==5.1.0
 pymupdf==2.0; sys_platform != "darwin" or platform_machine != "x86_64"
 pymupdf==1.26.5; sys_platform == "darwin" and platform_machine == "x86_64"
-open-clip-torch==3.3.0
-torch==2.14.1; sys_platform != "darwin" or platform_machine != "x86_64"
-torch==2.2.2; sys_platform == "darwin" and platform_machine == "x86_64"
-torchvision==0.29.1; sys_platform != "darwin" or platform_machine != "x86_64"
-torchvision==0.17.2; sys_platform == "darwin" and platform_machine == "x86_64"
 fonttools==4.67.0
 filelock==4.2.4
 pyinstaller==6.22.3
 pyinstaller-hooks-contrib==2026.9
 pytest==9.1.1
 pyyaml==6.0.3
-scipy==1.13.1; sys_platform == "darwin" and platform_machine == "x86_64"

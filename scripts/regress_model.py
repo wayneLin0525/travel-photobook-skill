@@ -14,15 +14,12 @@ from photobook.review import cluster_proposal
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('runs',nargs='+');parser.add_argument('--output',required=True)
-    args=parser.parse_args();import torch
-    model,preprocess,provenance=load_model();report={};started=time.perf_counter()
+    args=parser.parse_args()
+    model,provenance=load_model();report={};started=time.perf_counter()
     for path in args.runs:
         run=Run(path);photos=run.photos();ids=run.snapshot('screen')['data']['active'];vectors=[]
         for i,pid in enumerate(ids):
-            with torch.inference_mode():
-                v=model.encode_image(preprocess(open_photo(run.source/photos[pid]['path'])).unsqueeze(0))
-                v=(v/v.norm(dim=-1,keepdim=True).clamp(min=1e-8))[0].cpu().numpy().astype('float32')
-            vectors.append(v)
+            vectors.append(model(open_photo(run.source/photos[pid]['path'])))
             if i%25==0:print(run.root.name,i+1,len(ids),flush=True)
         matrix=np.stack(vectors);scores=matrix@matrix.T;np.fill_diagonal(scores,-2)
         merges=[d for d in run.snapshot('dedup')['decisions'] if d['action']=='merge' and d['photo_id'] in ids and d.get('related_photo_ids') and d['related_photo_ids'][0] in ids]

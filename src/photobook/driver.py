@@ -13,7 +13,7 @@ from .runtime import RESOURCES, cache_root, exiftool_command, font_path, platfor
 
 def doctor(source=None):
     checks = []
-    for package in ('PIL', 'pillow_heif', 'numpy', 'cv2', 'reportlab', 'pymupdf', 'open_clip', 'torch'):
+    for package in ('PIL', 'pillow_heif', 'numpy', 'reportlab', 'pymupdf'):
         checks.append(dict(name=package, ok=importlib.util.find_spec(package) is not None))
     checks.append(dict(name='font', ok=Path(font_path()).is_file(), path=font_path()))
     from .metadata import READER_VERSION

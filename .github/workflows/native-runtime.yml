@@ -1,7 +1,7 @@
 name: Native runtime candidates
 on:
   push:
-    branches: ['compat/native-runtime']
+    branches: ['compat/native-runtime', 'perf/compact-runtime']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,9 +28,6 @@ jobs:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements-runtime.lock
-      - name: Install pinned Windows CPU wheels
-        if: runner.os == 'Windows'
-        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.14.1+cpu torchvision==0.29.1+cpu
       - run: python -m pip install -r requirements-runtime.lock -e ".[dev]"
       - name: Check native architecture
         run: python -c "from photobook.runtime import platform_tag; assert platform_tag() == '${{ matrix.target }}', platform_tag()"

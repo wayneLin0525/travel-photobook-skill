@@ -1,8 +1,7 @@
 """Deterministic magazine cover selection and naming from reviewed travel evidence."""
 from itertools import groupby
 
-import cv2
-import numpy as np
+from .image_metrics import gray_and_laplacian
 from PIL import Image
 from reportlab.pdfbase import pdfmetrics
 
@@ -14,8 +13,8 @@ def quality(image):
     image.thumbnail((512, 512), Image.Resampling.LANCZOS)
     if min(image.size) < 256 or max(image.size) < 512:
         return None
-    gray = cv2.cvtColor(np.asarray(image), cv2.COLOR_RGB2GRAY)
-    variance = cv2.Laplacian(gray, cv2.CV_64F)[1:-1, 1:-1].var()
+    gray, edges = gray_and_laplacian(image)
+    variance = edges[1:-1, 1:-1].var()
     if variance < 8:
         return None
     extreme = max((gray <= 5).mean(), (gray >= 250).mean())

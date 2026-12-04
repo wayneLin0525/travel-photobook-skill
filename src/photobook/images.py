@@ -9,9 +9,7 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-import cv2
-import imagehash
-import numpy as np
+from .image_metrics import gray_and_laplacian, perceptual_hash
 from PIL import Image, ImageCms, ImageDraw, ImageFont, ImageOps
 import pillow_heif
 from .core import file_hash, fingerprint, read, write, require, WorkflowError
@@ -99,8 +97,8 @@ def scan(run):
                     im = open_photo(path)
                     pixel_hash = hashlib.sha256(str(im.size).encode() + im.tobytes()).hexdigest()
                     small = im.copy(); small.thumbnail((1024, 1024))
-                    gray = cv2.cvtColor(np.asarray(small), cv2.COLOR_RGB2GRAY)
-                    metrics = dict(sharpness=float(cv2.Laplacian(gray, cv2.CV_64F).var()),
+                    gray, edges = gray_and_laplacian(small)
+                    metrics = dict(sharpness=float(edges.var()),
                                    dark_fraction=float((gray < 10).mean()), bright_fraction=float((gray > 245).mean()))
                     flags = []
                     if max(im.size) < 1200: flags.append('low_resolution')
@@ -111,7 +109,7 @@ def scan(run):
                     (run.root / preview).parent.mkdir(exist_ok=True)
                     small.save(run.root / preview, quality=88)
                     cached = dict(width=im.width, height=im.height, pixel_hash=pixel_hash,
-                                  phash=str(imagehash.phash(im)), metrics=metrics, risks=flags,
+                                  phash=perceptual_hash(im), metrics=metrics, risks=flags,
                                   preview=str(preview), color_processing='ICC to sRGB; untagged assumed sRGB')
                     write(cache, cached); p.update(cached)
                 if p['risks']:

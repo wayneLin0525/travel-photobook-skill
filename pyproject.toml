@@ -8,7 +8,7 @@ version = "0.3.0"
 description = "Portable travel photo-book skill and auditable local engine"
 license = "AGPL-3.0-only"
 requires-python = ">=3.12"
-dependencies = ["pillow", "pillow-heif", "numpy", "opencv-python-headless", "imagehash", "reportlab", "pymupdf", "open_clip_torch", "fonttools", "filelock"]
+dependencies = ["pillow", "pillow-heif", "numpy", "reportlab", "pymupdf", "fonttools", "filelock"]
 
 [project.optional-dependencies]
 dev = ["pytest", "pyinstaller"]

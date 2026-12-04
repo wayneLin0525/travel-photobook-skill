@@ -7,6 +7,7 @@ import json
 import os
 import shutil
 import ssl
+import stat
 import subprocess
 import sys
 import zipfile
@@ -34,26 +35,23 @@ def main():
     os.environ['PYINSTALLER_CONFIG_DIR'] = str(build / 'pyinstaller-cache')
     command = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--onedir', '--name', 'photobook-engine',
                '--paths', str(ROOT / 'src'), '--distpath', str(dist), '--workpath', str(build / 'engine'),
-               '--specpath', str(build), '--add-data', f'{RESOURCES}:photobook/resources',
-               '--add-data', f'{ROOT / "src/photobook/web"}:photobook/web', '--collect-data', 'open_clip',
-               '--collect-data', 'timm', '--copy-metadata', 'open_clip_torch', '--copy-metadata', 'torch',
+               '--specpath', str(build), '--add-data', f'{RESOURCES / "*.json"}:photobook/resources',
+               '--add-data', f'{RESOURCES / "LICENSE.CLIP.txt"}:photobook/resources',
+               '--add-data', f'{RESOURCES / "fonts/NotoSansSC-Regular.ttf"}:photobook/resources/fonts',
+               '--add-data', f'{RESOURCES / "fonts/LICENSE.NotoSansSC.txt"}:photobook/resources/fonts',
+               '--add-data', f'{ROOT / "src/photobook/web"}:photobook/web', '--copy-metadata', 'numpy',
                '--copy-metadata', 'pillow', '--copy-metadata', 'reportlab', '--copy-metadata', 'pymupdf',
                '--hidden-import', 'photobook.driver', '--hidden-import', 'photobook.review',
                '--hidden-import', 'photobook.layout', '--hidden-import', 'photobook.models',
                '--hidden-import', 'photobook.publish', '--exclude-module', 'pytest',
                '--exclude-module', 'tkinter', '--exclude-module', 'matplotlib',
                '--exclude-module','pymupdf.layout','--exclude-module','pymupdf4llm',
-               '--exclude-module','onnxruntime']
+               '--exclude-module','onnxruntime', '--exclude-module','torch', '--exclude-module','scipy']
     # Some Python distributions load an additional trust-policy file when
     # constructing SSLContext. Preserve it beside the frozen ssl module.
     trust_policy = Path(ssl.__file__).with_name('codex-rejected-cas.pem')
     if trust_policy.is_file():
         command.extend(['--add-data', f'{trust_policy}:.'])
-    # New torchvision wheels use _C_stable; the stock hook still names _C.
-    vision=Path(importlib.util.find_spec('torchvision').origin).parent
-    for extension in vision.glob('_C*'):
-        if extension.suffix in ('.so','.pyd','.dll','.dylib'):
-            command.extend(['--add-binary',f'{extension}:torchvision'])
     command.append(str(ROOT / 'scripts/engine_entry.py'))
     subprocess.run(command, check=True, cwd=ROOT)
     folder = dist / 'photobook-engine'
@@ -79,8 +77,19 @@ def main():
     archive = dist / f'photobook-engine-0.3.0-{platform_tag()}.zip'
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
         for path in sorted(folder.rglob('*')):
-            if path.is_file():
-                z.write(path, path.relative_to(folder.parent).as_posix())
+            name = path.relative_to(folder.parent).as_posix()
+            if path.is_symlink() and sys.platform == 'darwin':
+                # PyInstaller's macOS bundle loads these aliases. Store the link,
+                # not a second compressed copy of the signed target library.
+                resolved = path.resolve(strict=True)
+                if not resolved.is_relative_to(folder.resolve()):
+                    raise ValueError(f'Runtime link leaves bundle: {name}')
+                info = zipfile.ZipInfo(name)
+                info.create_system = 3
+                info.external_attr = (stat.S_IFLNK | 0o777) << 16
+                z.writestr(info, os.path.relpath(resolved, path.parent))
+            elif path.is_file():
+                z.write(path, name)
     digest = file_hash(archive)
     metadata = dict(filename=archive.name, sha256=digest, bytes=archive.stat().st_size,
                     platform=platform_tag(), version='0.3.0', model_included=False)
