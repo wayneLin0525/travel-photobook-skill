@@ -12,9 +12,18 @@ case "$(uname -s)-$(uname -m)" in
   Linux-x86_64) platform=linux-x64 ;;
   *) printf '%s\n' '尚未发布此系统/架构的运行包。' >&2; exit 2 ;;
 esac
-manifest="$skill_dir/assets/runtime/$platform"
-if [ ! -f "$manifest.url" ] && [ ! -f "$manifest.sha256" ]; then
-  manifest="$skill_dir/scripts/runtime-$platform"
+manifest_for() {
+  if [ -f "$skill_dir/assets/runtime/$1.url" ] || [ -f "$skill_dir/assets/runtime/$1.sha256" ]; then
+    printf '%s\n' "$skill_dir/assets/runtime/$1"
+  else printf '%s\n' "$skill_dir/scripts/runtime-$1"; fi
+}
+manifest=$(manifest_for "$platform")
+if [ "$platform" = macos-arm64 ]; then
+  current=$(sw_vers -productVersion)
+  if [ "${current%%.*}" = 13 ]; then
+    legacy=$(manifest_for macos-arm64-13)
+    if [ -f "$legacy.url" ] && [ -f "$legacy.sha256" ]; then manifest=$legacy; fi
+  fi
 fi
 if [ -f "$manifest.minos" ]; then
   minimum=$(cat "$manifest.minos")
@@ -35,7 +44,7 @@ version=0.3.0
 # In a source checkout, use the independently built local candidate on this platform.
 repo_root="$skill_dir/../.."
 candidate="$repo_root/dist/$version-$platform/photobook-engine/photobook-engine"
-if [ -f "$repo_root/pyproject.toml" ] && [ -x "$candidate" ]; then exec "$candidate" "$@"; fi
+if [ "${legacy:-}" != "$manifest" ] && [ -f "$repo_root/pyproject.toml" ] && [ -x "$candidate" ]; then exec "$candidate" "$@"; fi
 if [ -n "${PHOTOBOOK_CACHE:-}" ]; then cache=$PHOTOBOOK_CACHE
 elif [ "$(uname -s)" = Darwin ]; then cache="$HOME/Library/Caches/travel-photobook"
 else cache="${XDG_CACHE_HOME:-$HOME/.cache}/travel-photobook"; fi

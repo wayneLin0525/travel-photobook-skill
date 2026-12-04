@@ -58,19 +58,24 @@ def test_hash_failure_never_executes_or_keeps_partial_install(tmp_path):
     assert not list(Path(env['PHOTOBOOK_CACHE']).rglob('.install-*'))
 
 
-@pytest.mark.parametrize('manifest_prefix', ['assets/runtime/', 'scripts/runtime-'])
-def test_old_macos_uses_minimum_from_selected_manifest(tmp_path, manifest_prefix):
-    skill, script, env = setup(tmp_path)
+def mock_mac(tmp_path, env, *, arch='arm64', version='13.6.1', translated=False):
     commands = tmp_path / 'bin'
     commands.mkdir()
     for name, body in {
-        'uname': 'case "$1" in -s) echo Darwin;; -m) echo arm64;; esac',
-        'sw_vers': 'echo 13.6.1',
+        'uname': f'case "$1" in -s) echo Darwin;; -m) echo {arch};; esac',
+        'sw_vers': f'echo {version}',
+        'sysctl': 'echo 1' if translated else 'echo 0',
     }.items():
         stub = commands / name
         stub.write_text('#!/bin/sh\n' + body + '\n')
         stub.chmod(0o755)
     env['PATH'] = str(commands) + ':/usr/bin:/bin'
+
+
+@pytest.mark.parametrize('manifest_prefix', ['assets/runtime/', 'scripts/runtime-'])
+def test_old_macos_uses_minimum_from_selected_manifest(tmp_path, manifest_prefix):
+    skill, script, env = setup(tmp_path)
+    mock_mac(tmp_path, env)
     prefix = skill / (manifest_prefix + 'macos-arm64')
     prefix.parent.mkdir(parents=True, exist_ok=True)
     prefix.with_suffix('.url').write_text('https://example.invalid/unused')
@@ -79,3 +84,17 @@ def test_old_macos_uses_minimum_from_selected_manifest(tmp_path, manifest_prefix
     result = subprocess.run(['/bin/sh', str(script), 'doctor'], env=env, capture_output=True, text=True)
     assert result.returncode != 0 and 'macOS 14.0' in result.stderr and '13.6.1' in result.stderr
     assert not Path(env['PHOTOBOOK_CACHE']).exists()
+
+
+def test_translated_host_uses_ventura_arm_package(tmp_path):
+    skill, script, env = setup(tmp_path)
+    mock_mac(tmp_path, env, arch='x86_64', translated=True)
+    archive = tmp_path / 'ventura.zip'
+    with zipfile.ZipFile(archive, 'w') as z:
+        z.writestr('photobook-engine/photobook-engine', '#!/bin/sh\necho ventura-arm64\n')
+    prefix = skill / 'scripts/runtime-macos-arm64-13'
+    prefix.with_suffix('.url').write_text(archive.as_uri())
+    prefix.with_suffix('.sha256').write_text(hashlib.sha256(archive.read_bytes()).hexdigest())
+    prefix.with_suffix('.minos').write_text('13.0')
+    result = subprocess.run(['/bin/sh', str(script), 'doctor'], env=env, capture_output=True, text=True)
+    assert result.returncode == 0 and result.stdout.strip() == 'ventura-arm64'

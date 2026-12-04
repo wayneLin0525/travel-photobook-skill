@@ -1,6 +1,7 @@
 ﻿# Windows-native bootstrap. No Python, Node, Git, or administrator account required.
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+$env:PSModulePath = (Join-Path $PSHOME 'Modules') + [IO.Path]::PathSeparator + $env:PSModulePath
 $engineArguments = $args
 if ($env:PHOTOBOOK_ENGINE) { & $env:PHOTOBOOK_ENGINE @engineArguments; exit $LASTEXITCODE }
 $skillDir = Split-Path -Parent $PSScriptRoot
@@ -33,14 +34,26 @@ if (!(Test-Path $engine) -or !(Test-Path (Join-Path $target '.ready'))) {
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
             $downloaded = $false
             for ($i=0; $i -lt 3; $i++) {
-                try { Invoke-WebRequest -UseBasicParsing $url -OutFile $archive; $downloaded=$true; break }
+                try {
+                    $client = New-Object System.Net.WebClient
+                    try { $client.DownloadFile([uri]$url, $archive) } finally { $client.Dispose() }
+                    $downloaded=$true
+                    break
+                }
                 catch { if ($i -eq 2) { throw } }
             }
             if (!$downloaded) { throw '自动下载运行包失败。' }
         }
-        if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLower() -ne $expected) { throw '运行包SHA-256校验失败。' }
+        $digest = [Security.Cryptography.SHA256]::Create()
+        try {
+            $stream = [IO.File]::OpenRead($archive)
+            try { $hash = $digest.ComputeHash($stream) } finally { $stream.Dispose() }
+        } finally { $digest.Dispose() }
+        $actual = [BitConverter]::ToString($hash).Replace('-', '').ToLowerInvariant()
+        if ($actual -ne $expected) { throw '运行包SHA-256校验失败。' }
         $unpacked = Join-Path $staging 'unpacked'
-        Expand-Archive $archive $unpacked
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [IO.Compression.ZipFile]::ExtractToDirectory($archive, $unpacked)
         if (!(Test-Path (Join-Path $unpacked 'photobook-engine/photobook-engine.exe'))) { throw '运行包缺少入口。' }
         Set-Content -Path (Join-Path $unpacked '.ready') -Value $expected
         if (!(Test-Path $target)) {

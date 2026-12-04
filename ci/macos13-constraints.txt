@@ -1,0 +1,7 @@
+# Apple Silicon Ventura candidate, applied with uv --override to the native lock.
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+pymupdf==1.26.5
+torch==2.2.2
+torchvision==0.17.2
+scipy==1.13.1
