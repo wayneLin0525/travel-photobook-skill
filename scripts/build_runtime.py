@@ -82,8 +82,13 @@ def main():
             if path.is_file():
                 z.write(path, path.relative_to(folder.parent).as_posix())
     digest = file_hash(archive)
-    write(archive.with_suffix('.json'), dict(filename=archive.name, sha256=digest, bytes=archive.stat().st_size,
-                                            platform=platform_tag(), version='0.3.0', model_included=False))
+    metadata = dict(filename=archive.name, sha256=digest, bytes=archive.stat().st_size,
+                    platform=platform_tag(), version='0.3.0', model_included=False)
+    if sys.platform == 'darwin':
+        import platform
+        from macos_minimum import minimum_macos
+        metadata['minimum_macos'] = minimum_macos(folder, platform.machine())
+    write(archive.with_suffix('.json'), metadata)
     if args.release_base_url:
         if not args.release_base_url.startswith('https://'):
             parser.error('release-base-url必须为真实HTTPS地址')
@@ -97,6 +102,8 @@ def main():
         skill = None
     if skill:
         prefix = skill / 'assets/runtime' / platform_tag(); prefix.parent.mkdir(parents=True, exist_ok=True)
+        if 'minimum_macos' in metadata:
+            prefix.with_suffix('.minos').write_text(metadata['minimum_macos'] + '\n', encoding='utf-8')
         prefix.with_suffix('.url').write_text(url + '\n', encoding='utf-8')
         prefix.with_suffix('.sha256').write_text(digest + '\n', encoding='utf-8')
     print(json.dumps(dict(archive=str(archive), sha256=digest, bytes=archive.stat().st_size,

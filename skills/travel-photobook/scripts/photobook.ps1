@@ -5,6 +5,8 @@ $env:PSModulePath = (Join-Path $PSHOME 'Modules') + [IO.Path]::PathSeparator + $
 $engineArguments = $args
 if ($env:PHOTOBOOK_ENGINE) { & $env:PHOTOBOOK_ENGINE @engineArguments; exit $LASTEXITCODE }
 $skillDir = Split-Path -Parent $PSScriptRoot
+$build = [Microsoft.Win32.Registry]::GetValue('HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion', 'CurrentBuildNumber', $null)
+if ($null -ne $build -and [int]$build -lt 10240) { throw "WorkBuddy 需要 Windows 10 或更高版本，检测到系统构建 $build。" }
 $arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLower()
 if ($arch -eq 'x64') { $platform = 'windows-x64' }
 elseif ($arch -eq 'arm64') { $platform = 'windows-arm64' }

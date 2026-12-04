@@ -35,7 +35,7 @@
 
 原始照片会保留，制作结果另存为新文件。再次制作时保存为新版本，保留之前的结果。
 
-*目前提供 Mac M 系列芯片电脑的测试版，不同 AI 助手的使用情况仍在验证中。*
+*WorkBuddy 跨平台测试请导入 [0.3.1-beta.1 桌面测试包](https://github.com/wayneLin0525/travel-photobook-skill/releases/download/v0.3.1-beta.1/travel-photobook-0.3.1-beta.1-workbuddy.zip)。启动器会按设备选择引擎。*
 
 ## 照片书是怎么做出来的
 
@@ -128,8 +128,11 @@ AI 助手自身的订阅、额度或收费，按对应平台的规则计算。
 
 | 项目 | 当前状态 |
 |---|---|
-| Mac M 系列芯片电脑 | 已提供测试版运行包 |
-| Intel Mac、Windows | 尚未提供对应运行包 |
+| Windows x64（Intel / AMD） | 候选引擎在 Windows Server 2022 上通过原生安装、JPEG / HEIC 扫描与 CPU 模型推理；Windows 10 / 11 的 WorkBuddy 桌面出书待验收 |
+| M 系列 Mac，macOS 14 及以上 | 沿用 v0.3.0 引擎，14 为二进制最低系统要求，最低版本实机出书待验收 |
+| M 系列 Mac，macOS 13 | 单独的候选包，已在较新 Mac 上对照 271 张照片验证模型结果；13 实机待验收 |
+| Intel Mac | 候选引擎已在 macOS 15.7.9 Intel 原生验证，二进制最低版本为 13.0；旧系统和 WorkBuddy 桌面出书待验收 |
+| Windows ARM64、macOS 12 及更早系统 | 当前无对应测试包 |
 | 本机 Codex 制作流程 | 已完成真实旅行照片测试 |
 | WorkBuddy、Claude、千问等助手 | 需要分别验证安装与完整制作体验 |
 
@@ -143,6 +146,8 @@ AI 助手需要能够安装技能、访问本地照片、执行程序并查看�
 
 - [技能说明与执行规则](skills/travel-photobook)
 - [照片书制作引擎](src/photobook)
+- [各平台原生构建与模型验证](.github/workflows/native-runtime.yml)
+- [发行 ZIP 安装验证](.github/workflows/distribution-check.yml)
 - [构建与验证工具](scripts)
 - [自动化测试](tests)
 - [版本与下载](https://github.com/wayneLin0525/travel-photobook-skill/releases)
@@ -152,3 +157,5 @@ AI 助手需要能够安装技能、访问本地照片、执行程序并查看�
 ## 开源许可
 
 项目代码采用 [AGPL-3.0](LICENSE) 许可证。模型、字体及其他第三方组件保留各自的许可条款，详见[第三方声明](THIRD_PARTY_NOTICES.md)。
+
+维护 Ventura 候选时，在独立的 Apple Silicon Python 3.12 环境用 `MACOSX_DEPLOYMENT_TARGET=13.0 uv pip install --python-platform aarch64-apple-darwin --only-binary :all: --override ci/macos13-constraints.txt -r requirements-runtime.lock` 选择目标系统可安装的依赖。执行原生测试和打包后，从运行包清单读取实际二进制下限；在目标系统上验证后更新支持表。
