@@ -68,3 +68,8 @@ dialog::backdrop{background:#263b3540;backdrop-filter:blur(4px)}
 }
 @media(pointer:coarse){.tools button,.navigation button{min-height:44px}.navigation button{height:44px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+
+.magazine .navigation #next{width:auto;padding:0 14px;border:1px solid var(--line);border-radius:20px;font-size:14px}
+.magazine .end-board{background:linear-gradient(135deg,#f6f0e5,#eae1d0);color:#555c51}
+.magazine h1{white-space:nowrap;letter-spacing:0}
+.magazine .book-shell.front{filter:drop-shadow(2px 2px 1px #b7ac96) drop-shadow(4px 8px 8px #39352a38)}

@@ -11,14 +11,15 @@ from .core import file_hash, require
 from .runtime import font_path
 
 
-def build_overview(pdf_path, destination):
+def build_overview(pdf_path, destination, *, allow_odd=False):
     pdf_path, destination = Path(pdf_path), Path(destination)
     edge, gutter, margin, gap, label_height = 560, 10, 40, 40, 44
     tile_width, tile_height = edge * 2 + gutter, edge + label_height
     font = ImageFont.truetype(font_path(), 24)
     with fitz.open(pdf_path) as doc:
         inner_pages = len(doc) - 1
-        require(inner_pages >= 2 and inner_pages % 2 == 0, '总览需要封面和偶数内页')
+        require(inner_pages >= 1, '总览需要封面和内页')
+        require(allow_odd or inner_pages % 2 == 0,'纪实风总览需要偶数内页')
         # PDF index 0 is the cover. Interior 1 is on the right; 2–3 form
         # the first full spread. The final even page stays on the left.
         groups = [('封面', [0]), ('01', [None, 1])]
@@ -43,7 +44,11 @@ def build_overview(pdf_path, destination):
                 with Image.frombytes('RGB', (pix.width, pix.height), pix.samples) as thumb:
                     thumb.thumbnail((edge, edge), Image.Resampling.LANCZOS)
                     slot = (tile_width - edge) // 2 if i == 0 else side * (edge + gutter)
-                    px, py = x + slot + (edge - thumb.width) // 2, y + (edge - thumb.height) // 2
+                    if i == 0 or not allow_odd:
+                        offset = (edge-thumb.width)//2
+                    else:
+                        offset = 0 if side else edge-thumb.width
+                    px, py = x + slot + offset, y + (edge - thumb.height) // 2
                     image.paste(thumb, (px, py))
                     draw.rectangle((px, py, px + thumb.width - 1, py + thumb.height - 1), outline='#d5d1c8')
             draw.text((x + tile_width // 2, y + edge + 10), label, font=font, fill='#48504b', anchor='mt')

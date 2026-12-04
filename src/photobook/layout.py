@@ -12,13 +12,16 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.utils import ImageReader
 from reportlab.lib.units import mm
+from . import magazine
 from .core import require, write
 from .images import open_photo
 from .design_policy import DESIGN_SYSTEM, EDITORIAL_SYSTEMS, adaptive_frames, photo_aspects, assess_plan
 
-CAPACITY={'single':(1,1),'full':(1,1),'double':(2,2),'hero_detail':(2,2),'grid':(3,4),'chapter':(0,1)}
+CAPACITY={'magazine':(1,4),'single':(1,1),'full':(1,1),'double':(2,2),'hero_detail':(2,2),'grid':(3,4),'chapter':(0,1)}
 
 def page_frames(page,w,h,design_system=None,aspects=None):
+    if design_system==magazine.SYSTEM:
+        return [magazine.geometry(box,w,h) for box in magazine.layout_for(page)['frames']]
     if page.get('frames_mm') is not None:
         require(design_system in EDITORIAL_SYSTEMS,'自定义图片区域必须声明设计系统')
         return page['frames_mm']
@@ -50,11 +53,46 @@ def validate_frames(page,w,h,design_system,aspects=None):
 
 def validate_plan(run,plan):
     pages=plan.get('pages',[]);selected=set(run.snapshot('story')['data']['selected'])
-    require(plan.get('design_system') is None or plan['design_system'] in EDITORIAL_SYSTEMS,'未知设计系统')
-    require([p.get('number') for p in pages]==list(range(1,run.config['pages']+1)),'页面数量或顺序不符合容量')
+    is_magazine = run.config.get('book_style') == magazine.STYLE
+    if is_magazine:
+        require(plan.get('design_system')==magazine.SYSTEM,'本任务使用旅行杂志风')
+        require(pages,'杂志书需要内页')
+        require(not run.config.get('required_captions'),'旅行杂志风没有图注栏，无法承载指定文字')
+        require(not plan.get('cover_caption'),'旅行杂志风封面没有图注栏')
+        require(not plan.get('cover_subtitle'), '杂志风封面仅印书名，下方留白')
+        require(plan.get('cover_title') == magazine.naming(run, plan.get('naming_evidence', {})), '封面书名与已核实的行程不符')
+        require(plan.get('cover_photo_id') == magazine.select_cover(run, run.snapshot('story')['data']['selected'],plan.get('cover_shortlist')),
+                '封面照片必须符合封面选片规则')
+        expected = run.config.get('layout_pages',len(pages))
+        crop = plan.get('cover_crop',[0,0,1,1])
+        require(isinstance(crop,list) and len(crop)==4 and all(isinstance(v,(float,int)) and math.isfinite(v) for v in crop)
+                and 0<=crop[0]<crop[2]<=1 and 0<=crop[1]<crop[3]<=1,'封面裁切坐标无效')
+        cover_photo = run.photos()[plan['cover_photo_id']]
+        require(crop in ([0,0,1,1], magazine.square_crop(cover_photo)),
+                '杂志封面应使用居中方裁或完整照片')
+        if magazine.visual_cover(run):
+            reviewed = next(row for row in plan['cover_shortlist'] if row['photo_id'] == plan['cover_photo_id'])
+            expected_crop = magazine.square_crop(cover_photo) if reviewed['framing'] == 'square' else [0,0,1,1]
+            require(crop == expected_crop, '封面裁切与候选视觉审阅不符')
+        story = run.snapshot('story')['data']
+        chapter = {pid:i for i,ch in enumerate(story['chapters']) for pid in ch['photo_ids']}
+        order = [item.get('photo_id') for page in pages for item in page.get('items',[])]
+        require(order==story['selected'],'杂志内页必须按故事顺序完整使用每张入选照片一次')
+        require(all(len({chapter[i['photo_id']] for i in page['items']})==1 for page in pages),'杂志组照不得跨章节')
+    else:
+        require(plan.get('design_system') is None or plan['design_system'] in EDITORIAL_SYSTEMS,'未知设计系统')
+        expected = run.config.get('layout_pages',run.config['pages'])
+    require([p.get('number') for p in pages]==list(range(1,expected+1)),'页面数量或顺序不符合容量')
+    if run.config.get('cover_photo_id'):
+        require(plan.get('cover_photo_id')==run.config['cover_photo_id'],'请保留指定封面照片')
     uses=[]
     for p in pages:
         require(p.get('template') in CAPACITY and p.get('reason'),'模板或排版理由缺失')
+        require((p['template']=='magazine') == is_magazine,'页面模板与整书风格不同')
+        if is_magazine:
+            require('frames_mm' not in p,'杂志版式通过版式编号选择')
+            require(not any(p.get(k) for k in ('caption','keep_caption','location','date')),
+                    f"第 {p['number']} 页：旅行杂志风内页只印模板自带文字，请移除额外图注或页脚")
         low,high=CAPACITY[p['template']];items=p.get('items',[])
         require(low<=len(items)<=high,'模板图片数量不匹配')
         require(len({i.get('photo_id') for i in items})==len(items),'同页不得重复照片')
@@ -64,6 +102,8 @@ def validate_plan(run,plan):
             box=item.get('crop',[])
             require(len(box)==4 and all(isinstance(x,(int,float)) and math.isfinite(x) for x in box),'裁切必须是四个有限数字')
             require(0<=box[0]<box[2]<=1 and 0<=box[1]<box[3]<=1,'裁切坐标无效')
+            if is_magazine:
+                require(list(box)==[0,0,1,1],'杂志内页保留完整照片')
             uses.append(item['photo_id'])
         aspects=photo_aspects(run,p) if plan.get('design_system')==DESIGN_SYSTEM else None
         validate_frames(p,run.config['width_mm'],run.config['height_mm'],plan.get('design_system'),aspects)
@@ -72,8 +112,12 @@ def validate_plan(run,plan):
         require(set(p.get('text_sources',[]))<=selected,'文字证据引用未知照片')
         if run.config.get('location_required'):
             from .locations import validate_claims
-            validate_claims(run,p.get('location_claims',[]),p.get('text_sources',[]),' '.join(p.get(k,'') for k in ['title','caption','location','date']))
+            printed_keys=['caption'] if is_magazine else ['title','caption','location','date']
+            validate_claims(run,p.get('location_claims',[]),p.get('text_sources',[]),' '.join(p.get(k,'') for k in printed_keys))
         require(p['template']!='full' or not text,'满版模板不叠加文字，请使用其他模板')
+    for entry in run.config.get('required_captions',[]):
+        require(any(entry['text'] in page.get('caption','') and set(entry['photo_ids']) & set(page.get('text_sources',[]))
+                    for page in pages),'换款遗漏用户指定文字：'+entry['text'])
     require(set(uses)==selected,'存在入选照片未排入内页')
     require(max(Counter(uses).values(),default=0)<=1 or len(plan.get('reuse_reason',''))>=8,'内页复用照片必须说明必要性')
     require(plan.get('cover_photo_id') in selected,'封面必须引用入选照片')
@@ -150,10 +194,12 @@ def render(run):
     folder=run.root/'output'/uuid.uuid4().hex;folder.mkdir(parents=True)
     design=folder/'book-design.pdf';cover=folder/'cover-design.pdf'
     pdf=canvas.Canvas(str(design),pagesize=(w*mm,h*mm),pageCompression=1)
-    pdf.setTitle(c['title']);pdf.setAuthor('Travel Photo Book')
+    pdf.setTitle(plan['cover_title'] if plan.get('design_system')==magazine.SYSTEM else c['title']);pdf.setAuthor('Travel Photo Book')
     placements=[];warnings=[];editorial=plan.get('design_system') in EDITORIAL_SYSTEMS
+    is_magazine=plan.get('design_system')==magazine.SYSTEM
     for page in plan['pages']:
         pdf.setFillColorRGB(.98,.973,.955);pdf.rect(0,0,w*mm,h*mm,fill=1,stroke=0)
+        if is_magazine:magazine.ink_and_paper(pdf,magazine.layout_for(page),w,h,foreground=False)
         aspects=photo_aspects(run,page) if plan.get('design_system')==DESIGN_SYSTEM else None
         for item,frame in zip(page['items'],page_frames(page,w,h,plan.get('design_system'),aspects)):
             im,rect,ppi=fitted_image(run,item,frame,page['template']=='full')
@@ -166,7 +212,9 @@ def render(run):
             placement=dict(page=page['number'],photo_id=item['photo_id'],crop=item['crop'],frame_mm=list(rect),effective_ppi=round(ppi,1),source_effective_ppi=round(source_ppi,1),embedded_pixels=list(im.size))
             placements.append(placement)
             if ppi<c['target_ppi']-.5:warnings.append(dict(code='low_effective_ppi',**placement))
-        if editorial and page['template']!='full':
+        if is_magazine:
+            magazine.ink_and_paper(pdf,magazine.layout_for(page),w,h,foreground=True)
+        elif editorial and page['template']!='full':
             draw_text(pdf,page.get('title',''),14,20,w-28,11,1,h)
             if page.get('caption'):draw_text(pdf,page['caption'],14,h-20,w-45,7.5,1,h,color=(.38,.40,.38))
             location=page.get('location','');date=page.get('date','')
@@ -179,20 +227,25 @@ def render(run):
         else:
             draw_text(pdf,page.get('title',''),16,19,w-32,10,1,h)
             draw_text(pdf,page.get('caption',''),16,h-14,w-45,8,2,h)
-        if page['template']!='full':
+        if not is_magazine and page['template']!='full':
             pdf.setFont('BookFont',8);pdf.setFillColorRGB(.43,.46,.45)
             pdf.drawRightString((w-(14 if editorial else 16))*mm,(11 if editorial else 10)*mm,f'{page["number"]:02}')
         pdf.showPage()
     pdf.save()
     cp=canvas.Canvas(str(cover),pagesize=(w*mm,h*mm),pageCompression=1)
     cp.setFillColorRGB(.95,.94,.90);cp.rect(0,0,w*mm,h*mm,fill=1,stroke=0)
-    if editorial:
+    if is_magazine:
+        frame=magazine.cover(cp,dict({'cover_title':c['title']},**plan),w,h)
+    elif editorial:
         draw_text(cp,plan.get('cover_title',c['title']),14,25,w-28,26,1,h)
         draw_text(cp,plan.get('cover_subtitle',''),14,36,w-28,10,1,h,color=(.43,.46,.42))
         draw_text(cp,plan.get('cover_caption',''),14,h-11,w-28,6.8,1,h,color=(.45,.47,.44))
     else:draw_text(cp,c['title'],16,32,w-32,23,2,h)
     item=dict(photo_id=plan['cover_photo_id'],crop=[0,0,1,1])
-    frame=(14,48,w-28,h-70) if editorial else (16,62,w-32,h-83)
+    if not is_magazine:
+        frame=(14,48,w-28,h-70) if editorial else (16,62,w-32,h-83)
+    elif plan.get('cover_crop'):
+        item['crop']=plan['cover_crop']
     im,rect,ppi=fitted_image(run,item,frame);x,y,iw,ih=rect
     source_ppi=ppi;im,ppi=print_image(im,rect,c['target_ppi'])
     buf=io.BytesIO();im.save(buf,format='JPEG',quality=95,subsampling=0)
@@ -202,19 +255,23 @@ def render(run):
     if ppi<c['target_ppi']-.5:warnings.append(dict(code='low_effective_ppi',page='cover',photo_id=item['photo_id'],effective_ppi=round(ppi,1)))
     # Inspect actual document font streams and dimensions, not just renderer inputs.
     doc=fitz.open(design)
-    require(len(doc)==c['pages'],'实际 PDF 页数错误')
+    require(len(doc)==len(plan['pages']),'实际 PDF 页数错误')
     require(all(abs(p.rect.width-w*mm)<.1 and abs(p.rect.height-h*mm)<.1 for p in doc),'实际 PDF 尺寸错误')
     font_records=[]
     for page in doc:
         for f in page.get_fonts(full=True):
             if f[1] == 'ttf':
                 blob=doc.extract_font(f[0])[3];require(bool(blob),'中文字体未嵌入');font_records.append(f[3])
-    require(font_records,'未找到已嵌入的中文字体')
+    if not is_magazine:require(font_records,'未找到已嵌入的中文字体')
     page_images=[]
     for i,page in enumerate(doc):
         target=folder/f'page-{i+1:03}.png';page.get_pixmap(dpi=110).save(target);page_images.append(str(target.relative_to(run.root)))
     doc.close()
     with fitz.open(cover) as cd:
+        if is_magazine:
+            cover_fonts=[f for f in cd[0].get_fonts(full=True) if f[1]=='ttf' and cd.extract_font(f[0])[3]]
+            require(cover_fonts,'杂志封面字体未嵌入')
+            font_records.extend(f[3] for f in cover_fonts)
         target=folder/'cover.png';cd[0].get_pixmap(dpi=110).save(target);page_images.append(str(target.relative_to(run.root)))
     # A raster preview is explicitly separate from the original-quality design file.
     preview=fitz.open()

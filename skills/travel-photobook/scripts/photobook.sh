@@ -9,11 +9,18 @@ case "$(uname -s)-$(uname -m)" in
   Linux-x86_64) platform=linux-x64 ;;
   *) printf '%s\n' '尚未发布此系统/架构的运行包。' >&2; exit 2 ;;
 esac
-version=0.2.2
+version=0.3.0
+# In a source checkout, use the independently built local candidate on this platform.
+repo_root="$skill_dir/../.."
+candidate="$repo_root/dist/$version-$platform/photobook-engine/photobook-engine"
+if [ -f "$repo_root/pyproject.toml" ] && [ -x "$candidate" ]; then exec "$candidate" "$@"; fi
 if [ -n "${PHOTOBOOK_CACHE:-}" ]; then cache=$PHOTOBOOK_CACHE
 elif [ "$(uname -s)" = Darwin ]; then cache="$HOME/Library/Caches/travel-photobook"
 else cache="${XDG_CACHE_HOME:-$HOME/.cache}/travel-photobook"; fi
 manifest="$skill_dir/assets/runtime/$platform"
+if [ ! -f "$manifest.url" ] && [ ! -f "$manifest.sha256" ]; then
+  manifest="$skill_dir/scripts/runtime-$platform"
+fi
 if [ ! -f "$manifest.url" ] || [ ! -f "$manifest.sha256" ]; then
   printf '%s\n' '此源码包尚未配置已发布的运行包；不能把技能说明已下载当作安装完成。开发者需先构建运行包并生成发行清单。' >&2; exit 2
 fi

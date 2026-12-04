@@ -27,7 +27,7 @@ async (page) => {
       return {x,y,width,height,top,right,bottom,left};
     };
     return {viewport:[innerWidth,innerHeight],mount:rect('#mount'),book:rect('#book'),header:rect('.topbar'),nav:rect('.navigation'),
-      tools:[...document.querySelectorAll('.tools button')].map(node => ({label:node.getAttribute('aria-label'),...node.getBoundingClientRect().toJSON()})),
+      tools:[...document.querySelectorAll('.tools button:not([hidden])')].map(node => ({label:node.getAttribute('aria-label'),...node.getBoundingClientRect().toJSON()})),
       removed:!!document.querySelector('.intro,.track,footer,#hint,#chapter-label'),
       overflow:document.documentElement.scrollWidth>innerWidth+1 || document.documentElement.scrollHeight>innerHeight+1,
       label:document.querySelector('#page-label').textContent};
@@ -36,7 +36,7 @@ async (page) => {
     await size(width,height);await jump(2);
     const m = await measure(), desktop = m.viewport[0]>760;
     assert(!m.overflow && !m.removed, 'Reader overflow or obsolete information remains');
-    assert(m.tools.length===3, 'The three top actions must remain');
+    assert(m.tools.length===(book.style==='magazine_v1'?4:3), 'Unexpected reader actions');
     assert(m.tools.every(b => b.left>=0 && b.right<=m.viewport[0]+1 && b.bottom<=m.header.bottom+1), 'A top action is clipped');
     assert(m.book.width<=m.mount.width+1 && m.book.height<=m.mount.height+1, 'Book is clipped');
     assert(Math.max(m.book.width/m.mount.width,m.book.height/m.mount.height)>.98, 'Book does not use the available space');

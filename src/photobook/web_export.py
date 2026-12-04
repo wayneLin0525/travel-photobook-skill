@@ -18,12 +18,12 @@ ASSETS = Path(__file__).parent / 'web'
 
 def surfaces(pages):
     """Front cover; inside cover/p1; p2/p3; ...; pN/inside cover; back."""
-    require(pages >= 2 and pages % 2 == 0, '翻页预览要求偶数内页')
+    require(pages >= 1, '翻页预览至少需要一张内页')
     return ([dict(kind='cover', label='封面', pdf_page=1),
              dict(kind='blank', label='封面内侧', pdf_page=None)] +
             [dict(kind='page', label=f'{n:02}', pdf_page=n) for n in range(1, pages + 1)] +
-            [dict(kind='blank', label='封底内侧', pdf_page=None),
-             dict(kind='back', label='封底', pdf_page=None)])
+            ([dict(kind='blank', label='封底内侧', pdf_page=None)] if pages % 2 == 0 else []) +
+            [dict(kind='back', label='封底', pdf_page=None)])
 
 
 def chapter_links(chapters, pages):
@@ -54,6 +54,7 @@ def build_reader(run, *, version, based_on=None, edge=1600):
     require(snaps['qa']['data']['visual_status'] == 'passed' and not snaps['qa']['data'].get('unresolved'), '必须先完成并通过页面审阅，才能导出网页')
     run.verify_sources()
     layout = snaps['layout']['data']; render = snaps['render']['data']
+    title = layout['cover_title'] if run.config.get('book_style') == 'magazine' else run.config['title']
     pdfs = {k: run.root / render[k] for k in ('cover_pdf', 'design_pdf')}
     vendor = ASSETS / 'vendor'
     provenance = json.loads((vendor / 'provenance.json').read_text(encoding='utf-8'))
@@ -62,6 +63,14 @@ def build_reader(run, *, version, based_on=None, edge=1600):
     records = surfaces(len(layout['pages']))
     with fitz.open(pdfs['cover_pdf']) as cover, fitz.open(pdfs['design_pdf']) as inner:
         require(len(cover) == 1 and len(inner) == len(layout['pages']), 'PDF 页数与已审阅排版不一致')
+        if run.config.get('book_style') == 'magazine':
+            from . import magazine
+            from .layout import validate_plan
+            validate_plan(run,layout)
+            magazine.check_printed_text(cover[0],title)
+            for page, spec in zip(inner,layout['pages']):
+                ink=magazine.layout_for(spec).get('ink',{})
+                magazine.check_printed_text(page,ink.get('text',''))
         rect = inner[0].rect
         require(all(abs(p.rect.width - rect.width) < .1 and abs(p.rect.height - rect.height) < .1 for doc in (cover, inner) for p in doc), '封面和内页尺寸不同，不能直接组成翻页书')
         for index, record in enumerate(records):
@@ -76,8 +85,8 @@ def build_reader(run, *, version, based_on=None, edge=1600):
         ratio = rect.height / rect.width
     chapters = chapter_links(snaps['story']['data']['chapters'], layout['pages'])
     count = len({i['photo_id'] for p in layout['pages'] for i in p['items']})
-    book = dict(title=run.config['title'], version=version, basedOn=based_on,
-                pageCount=len(layout['pages']), photoCount=count, ratio=ratio, chapters=chapters, pages=records)
+    book = dict(title=title, version=version, basedOn=based_on,
+                style=layout.get('design_system','editorial_v1'), pageCount=len(layout['pages']), photoCount=count, ratio=ratio, chapters=chapters, pages=records)
     template = (ASSETS / 'index.html').read_text(encoding='utf-8')
     substitutions = {'TITLE': html.escape(book['title']), 'STYLE': (ASSETS / 'reader.css').read_text(encoding='utf-8'),
                      'BOOK': safe_json(book), 'VENDOR': (vendor / 'page-flip.browser.js').read_text(encoding='utf-8'),
@@ -85,10 +94,10 @@ def build_reader(run, *, version, based_on=None, edge=1600):
                      'LICENSE': (vendor / 'LICENSE.page-flip').read_text(encoding='utf-8')}
     for key, value in substitutions.items():
         template = template.replace(f'<!--{key}-->', value)
-    manifest = dict(version=version, based_on_version=based_on, exported_at=now(), run_id=run.info['run_id'],
+    manifest = dict(title=title, version=version, based_on_version=based_on, exported_at=now(), run_id=run.info['run_id'],
                     revisions={s: snap['revision'] for s, snap in snaps.items()},
                     source_pdfs={k: dict(sha256=file_hash(v), bytes=v.stat().st_size) for k, v in pdfs.items()},
-                    reader_layout='compact-v1',original_sources_verified=True, content_pages=len(records)-3, inner_pages=len(layout['pages']),
+                    reader_layout='compact-v1',original_sources_verified=True, content_pages=1+len(layout['pages']), inner_pages=len(layout['pages']),
                     photo_count=count, ratio=ratio, raster_long_edge=edge, chapters=chapters,
                     surfaces=[{k: v for k, v in r.items() if k != 'image'} for r in records],
                     synthetic_surfaces='封面内侧、封底内侧、封底：仅供网页翻阅，不属于 PDF 内页',
@@ -105,7 +114,7 @@ def export_web(run, destination, *, version, based_on=None, edge=1600):
         require(destination != protected and protected not in destination.parents and destination not in protected.parents,
                 '网页版本目录必须位于原图和运行目录之外')
     template, manifest = build_reader(run, version=version, based_on=based_on, edge=edge)
-    book = dict(title=run.config['title'], pageCount=manifest['inner_pages'])
+    book = dict(title=manifest['title'], pageCount=manifest['inner_pages'])
     count = manifest['photo_count']
     destination.parent.mkdir(parents=True, exist_ok=True)
     temp = Path(tempfile.mkdtemp(prefix='.web-export-', dir=destination.parent))

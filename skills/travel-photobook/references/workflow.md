@@ -9,7 +9,7 @@
 若宿主沙箱不允许用户级缓存，助手将PHOTOBOOK_CACHE设为当前获准工作区内、照片目录外的私有缓存绝对路径，并在后续调用中保持一致；不要求用户手动配置或扩大无关目录权限。组件正在被其他任务准备时稍后重试，不并发反复安装。
 
 1. `引擎 doctor --source "照片目录" --prepare`。自动准备固定模型；检查运行环境。`host_vision_verified=false`表示宿主看图须实际验证，不能将其改成true冒充测试通过。
-2. `引擎 start "照片目录" --output "结果目录/旅行名/Vn"`。返回内部`job`路径，后续使用它。选未占用版本，不覆盖历史。可用`--config`传UTF-8 JSON，页数须偶数；默认32页、约60张。没有偏好不逐项询问。
+2. `引擎 start "照片目录" --output "结果目录/旅行名/Vn"`。返回内部`job`路径，后续使用它。选未占用版本，不覆盖历史。可用`--config`传UTF-8 JSON，纪实风默认 32 张内页、约 60 张照片，内页为偶数。杂志风按章节自动分页，用户指定页数时在配置中填写 pages。没有偏好不逐项询问。
 3. `引擎 advance "job路径"`，持续处理下述状态，直至发布。进度在磁盘里，中断后读取同一job继续，不新建重复任务。
 
 | 状态 | 助手动作 |
@@ -22,6 +22,20 @@
 | BLOCKED / 非零退出 | 根据具体错误修正；有限次失败后说明阻塞，不声称完成 |
 
 答复保存在job内部，例如`job/answers/阶段-任务-轮次.json`，用`引擎 submit-review "job路径" "答复.json"`提交。然后继续advance。每任务至多三次提交；错误及旧答复保留。若已通过阶段需修正，用`引擎 revise "job路径" layout`等重新开启阶段；最多三轮。不要自行删除审阅响应、修改heads或伪造已通过快照。
+
+## 选择、比较和更换风格
+
+- 点名杂志风时使用 `start 原照片目录 --style magazine --output 新版本`。不指定风格就沿用纪实风。doctor 的 book_styles 会列出当前引擎支持的风格。安装了仅支持纪实风的旧发行版时，使用本项目的新运行包。
+- 两款共用故事审阅。仅当用户要看自己的样张时，在 story 完成后从同一任务用 `restyle 原job --style magazine --output 新版本`（另一款用 editorial）另存排版任务。分别完成 layout、render，展示每款的 cover.png 和一张实际展开的 spread 图片。等待用户选择后，继续所选 job 的页面复核与交付。
+- 换款同样使用 restyle，原 job 和原成品保留。可用 `--pages N` 单独设定新版内页数。原片搬家后用 `--source 新照片目录`，引擎会按原书稿核对文件。只有 PDF 时先找回原 job 和原片。
+- 杂志风在 layout 答复范例中提供了基于真实照片比例的逐页草稿。按故事顺序在同章内编排，每页 1–4 张，按 task.layouts 选同张数的版式。检查主角、合照是否足够大，必要时换版或拆页。新作与重做封面时，助手先浏览全书，跨章节比较目的地风景、城市远景、地标全景。优先能呼应多段行程、缩小仍能读清主体的照片。只留确实适合的 1–3 张，在 cover_shortlist 中按推荐顺序逐张填 photo_id、scene（destination_view、people_in_place 或 travel_scene）、observed（实际画面）、trip_reason（与整趟旅行的关系及取舍）、framing（square 或 full）。合影要有环境线索。单道菜、肉铺货品、车窗机翼特写和票据只进内页。如果入选集仅有局部特写，先回看落选照片；找到合适照片时通过故事复核补入再排版。仍没有合适素材时说明缺哪类照片。程序在候选中优先选通过画质门槛者，再比较场景类型和推荐顺序；若所有候选都未过画质门槛，沿用场景优先级并在成品复核中检查可读性。单纯换款沿用旧封面。实际对照原图与方窗，遇到合影、靠边人脸、主体受损或不确定时，使用全图 [0,0,1,1]；其余可保留草案的居中方裁。章名进入目录。内页只能印入选照片与版式自带点缀，留白由模板保留。封面只印书名，书名下方留白。用户要求印入额外文字时说明本模板可用的位置，并与用户确认适用模板。
+- 换款任务随附 previous_layout。保留原封面、书名和用户指定的文字，继续采用原章节顺序。无法兼顾文字与指定页数时把实际可行的方案告诉用户。
+
+### 杂志风书名依据
+
+在 layout 答复的 `naming_evidence` 中填写核实结果，引擎统一生成封面和阅读器书名。任务的 `confirmed_visits` 包含全行程到访记录；其中仅 city_status 或 place_status 为 confirmed 的名称可用。按到访城市名（城市未知时按已确认地点名）在 `regions` 填 `province`、`country` 和可复查的 `basis`。用简短中文地名。跨地区路线的先后顺序由拍摄时间验证，交通途中坐标不作为到访。无法核实的层级留空。
+
+只有出发照片和返程照片确实记录了行程边界，才在 `journey` 填 `start`、`end` 两个照片编号及共同的 `basis`。只确认出发时可省略 end。仅凭文件夹的最早和最晚日期不能申报旅行天数。证据不足时留空，由引擎选用简短的地名、月份或通用书名。单纯换款复用旧书稿已定封面和书名；明确要求按新封面规则重做旧书时用 `restyle 原job --style magazine --refresh-cover --output 新版本`。
 
 ## 视觉答复
 
@@ -37,7 +51,7 @@
 - cluster全书任务（context.phase=global_events）：实际看全部事件代表图，event_groups填写event_id/title/source_event_ids/reason，source_event_ids恰好覆盖局部已审事件。纠正分批造成的碎片；同城市不同活动仍独立。需要拆分成员则revise cluster，不能凭代表图重排未看成员。
 - story落选任务（context.phase=omission_check）：逐张target给retain_omitted/reconsider及具体原因，比较提供的入选代表。覆盖全部初筛后未入选图，包括近似合并图；reconsider不自动入选。
 - story编排任务（context.phase=assembly）：selected、chapters（按selected顺序覆盖）、changes、coverage、summary。须重新查看原入选和建议补回图，补回只能来自本编排任务实际看过的照片。每个summary含text/photo_ids，地点需location_claims。不得虚构人物身份和内心活动。
-- layout：pages、cover_photo_id。按task的editorial_v1策略安排页序，items逐张含photo_id/role/crop/reason。每页reason、简短title，必要才有caption和caption_reason；location/date独立。text_sources引用照片；地点用location_claims。遵循主辅与实际尺寸，不退回旧模板；不机械塞满等大四宫格。
+- 纪实风 layout：pages、cover_photo_id。按task的editorial_v1策略安排页序，items逐张含photo_id/role/crop/reason。每页reason、简短title，必要才有caption和caption_reason；location/date独立。text_sources引用照片；地点用location_claims。遵循主辅与实际尺寸，不退回旧模板；不机械塞满等大四宫格。
 - qa：实际查看page_images中的封面与每页；page_reviews逐页number（封面为"cover"）/status/reason，有issue则写fix，附unresolved。不能只读JSON就通过。回到layout修正后重新render和qa。
 
 ## 地点答复

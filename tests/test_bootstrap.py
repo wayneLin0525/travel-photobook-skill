@@ -30,12 +30,13 @@ def test_installer_does_not_claim_ready_without_release(tmp_path):
     assert result.returncode!=0 and '尚未配置' in result.stderr
 
 
-def test_native_bootstrap_and_cached_reuse_without_python(tmp_path):
+@pytest.mark.parametrize('manifest_prefix', ['assets/runtime/', 'scripts/runtime-'])
+def test_native_bootstrap_and_cached_reuse_without_python(tmp_path, manifest_prefix):
     skill,script,env=setup(tmp_path)
     archive=tmp_path/'runtime.zip'
     with zipfile.ZipFile(archive,'w') as z:
         z.writestr('photobook-engine/photobook-engine','#!/bin/sh\nprintf \'{"state":"READY","fixture":true}\\n\'\n')
-    prefix=skill/'assets/runtime'/platform_tag();prefix.parent.mkdir(parents=True)
+    prefix=skill/(manifest_prefix+platform_tag());prefix.parent.mkdir(parents=True,exist_ok=True)
     prefix.with_suffix('.url').write_text(archive.as_uri())
     prefix.with_suffix('.sha256').write_text(hashlib.sha256(archive.read_bytes()).hexdigest())
     result=subprocess.run(['/bin/sh',str(script),'doctor'],env=env,capture_output=True,text=True)

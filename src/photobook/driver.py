@@ -31,7 +31,7 @@ def doctor(source=None):
     weights = cache_root() / 'models' / spec['id'] / spec['filename']
     # Existence is informational; model_asset verifies the hash before loading.
     return dict(state='READY' if all(c['ok'] for c in checks) else 'ENVIRONMENT_MISSING',
-                platform=platform_tag(), checks=checks, model=dict(id=spec['id'], cached=weights.is_file()),
+                platform=platform_tag(), book_styles=['editorial','magazine'], checks=checks, model=dict(id=spec['id'], cached=weights.is_file()),
                 host_requirements=['read_local_photos', 'execute_program', 'view_images', 'present_files'],
                 host_vision_verified=False)
 
@@ -293,3 +293,80 @@ def _recover_delivery(run,job):
         record['status']='published';write(path,record)
         return
     raise WorkflowError('输出目录已被占用且没有匹配发布记录，请为新任务选择新版本；不能覆盖')
+
+
+def restyle(job_path, *, style, output, work_root=None, pages=None, source=None, refresh_cover=False):
+    """Create an independent job from an immutable story; leave the parent deliverable intact."""
+    import shutil
+    parent=Run(job_path)
+    output=Path(output).expanduser().resolve()
+    root=Path(work_root or cache_root()/'jobs').expanduser().resolve()/uuid.uuid4().hex
+    source=Path(source or parent.source).expanduser().resolve()
+    require(source.is_dir(),'缺少原照片目录，可用 --source 指定搬移后的同一批原片')
+    require(not output.exists(),'结果版本已存在，请指定新版本')
+    for path in (source,parent.root):
+        for target in (root,output):
+            require(path!=target and path not in target.parents and target not in path.parents,
+                    '新任务及成品必须与原片、旧任务分开存放')
+    require(output != root and output not in root.parents and root not in output.parents,'新任务与输出目录不能互相包含')
+    original_heads=parent.heads()
+    parent.snapshot('story')
+    config=dict(parent.config)
+    require(not refresh_cover or style == 'magazine', '重新生成封面仅适用于杂志风')
+    config.pop('inherited_book_title', None)
+    config.pop('cover_photo_id', None)
+    config.update(book_style=style)
+    config.pop('layout_pages',None)
+    original_job=read(parent.root/'job.json') if (parent.root/'job.json').exists() else {}
+    inherited=None if original_job.get('auto_pages') else parent.config.get('layout_pages')
+    if inherited is None and original_job.get('auto_pages') is False:
+        inherited=parent.config['pages']
+    target=pages if pages is not None else inherited
+    if style=='editorial':
+        config.update(width_mm=210,height_mm=210)
+        count=target if target is not None else max(2,config['pages']+(config['pages']%2))
+        config['layout_pages']=count
+    else:
+        config.update(width_mm=180,height_mm=240)
+        if target is not None:config['layout_pages']=target
+    previous=None
+    if parent.status().get('layout')=='complete':
+        previous=parent.snapshot('layout')['data']
+    elif (parent.root/'previous-layout.json').is_file():
+        previous=read(parent.root/'previous-layout.json')
+    if previous and not refresh_cover:
+        if previous.get('cover_photo_id'):
+            config['cover_photo_id'] = previous['cover_photo_id']
+        title = previous.get('cover_title') or parent.config['title']
+        if title:
+            config['title'] = title
+            if style == 'magazine':
+                config['inherited_book_title'] = title
+    if previous:
+        keep=list(config.get('required_captions',[]))
+        for page in previous['pages']:
+            if page.get('keep_caption') and page.get('caption'):
+                entry=dict(text=page['caption'],photo_ids=page.get('text_sources') or [i['photo_id'] for i in page['items']])
+                if entry not in keep:keep.append(entry)
+        if keep:config['required_captions']=keep
+    Run.validate_config(config)
+    try:
+        run=Run.create(source,root,config,inherit_selection=True)
+        heads={s:rev for s,rev in parent.heads().items() if STAGES.index(s)<=STAGES.index('story')}
+        for stage,rev in heads.items():
+            rel=Path('stages')/stage/rev
+            shutil.copytree(parent.root/rel,root/rel)
+        for name in ('previews','cache'):
+            if (parent.root/name).is_dir():
+                shutil.copytree(parent.root/name,root/name)
+        write(root/'heads.json',heads)
+        run.snapshot('story')
+        run.verify_sources()
+        require(parent.heads()==original_heads,'原书稿已发生变化，请重试换款')
+        if previous:write(root/'previous-layout.json',previous)
+        write(root/'job.json',dict(schema_version=1,created_at=now(),output=str(output),parent_job=str(parent.root),
+              story_revision=heads['story'],auto_pages=target is None,auto_photos=False,pending=None,delivery=None,failures=[]))
+    except Exception:
+        if root.exists():shutil.rmtree(root)
+        raise
+    return dict(state='STARTED',job=str(root),output=str(output),next='advance')

@@ -11,6 +11,10 @@ def main():
     sub=p.add_subparsers(dest='command',required=True)
     q=sub.add_parser('doctor');q.add_argument('--source');q.add_argument('--prepare',action='store_true');q.add_argument('--probe-image')
     q=sub.add_parser('start');q.add_argument('source');q.add_argument('--output',required=True);q.add_argument('--work-root');q.add_argument('--config')
+    q.add_argument('--style',choices=['editorial','magazine'])
+    q=sub.add_parser('restyle');q.add_argument('run');q.add_argument('--style',choices=['editorial','magazine'],required=True)
+    q.add_argument('--output',required=True);q.add_argument('--work-root');q.add_argument('--source');q.add_argument('--pages',type=int)
+    q.add_argument('--refresh-cover', action='store_true', help='按新杂志规则重新选封面和取名')
     for command in ('advance','deliver'):
         q=sub.add_parser(command);q.add_argument('run')
     q=sub.add_parser('submit-review');q.add_argument('run');q.add_argument('answer')
@@ -29,7 +33,7 @@ def main():
     q=sub.add_parser('web');q.add_argument('run');q.add_argument('output');q.add_argument('--version',required=True);q.add_argument('--based-on');q.add_argument('--edge',type=int,default=1600)
     a=p.parse_args()
     try:
-        if a.command in ('doctor','start','advance','submit-review','revise','deliver'):
+        if a.command in ('doctor','start','restyle','advance','submit-review','revise','deliver'):
             from . import driver
             if a.command=='doctor':
                 if a.prepare:
@@ -42,7 +46,12 @@ def main():
                     vectors,provenance=encode_paths([Path(a.probe_image).expanduser().resolve()])
                     result['model_probe']=dict(model=provenance['model_id'],shape=list(vectors.shape),
                         finite=bool(np.isfinite(vectors).all()),normalised=bool(np.allclose(np.linalg.norm(vectors,axis=1),1,atol=1e-3)))
-            elif a.command=='start':result=driver.start(a.source,output=a.output,work_root=a.work_root,config=read(a.config) if a.config else None)
+            elif a.command=='start':
+                options=read(a.config) if a.config else {}
+                if a.style:options['book_style']=a.style
+                result=driver.start(a.source,output=a.output,work_root=a.work_root,config=options)
+            elif a.command=='restyle':
+                result=driver.restyle(a.run,style=a.style,output=a.output,work_root=a.work_root,pages=a.pages,source=a.source,refresh_cover=a.refresh_cover)
             elif a.command=='advance':result=driver.advance(a.run)
             elif a.command=='submit-review':result=driver.submit_review(a.run,a.answer)
             elif a.command=='revise':result=driver.revise(a.run,a.stage)

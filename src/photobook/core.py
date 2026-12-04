@@ -99,13 +99,19 @@ class Run:
         self.source = Path(self.info['source'])
 
     @classmethod
-    def create(cls, source, root, config=None):
+    def create(cls, source, root, config=None, *, inherit_selection=False):
         source, root = Path(source).expanduser().resolve(), Path(root).expanduser().resolve()
         require(source.is_dir(), '照片目录不存在')
         require(source != root and source not in root.parents and root not in source.parents,
                 '输入与输出目录不能相同或互相包含')
         require(not root.exists() or not any(root.iterdir()), '运行目录必须为空；继续已有任务请使用原运行目录')
         c = dict(DEFAULTS); c.update(config or {})
+        if c.get('book_style') == 'magazine':
+            c['cover_policy'] = 'travel_scene'
+            if 'pages' in config and not inherit_selection:
+                c.setdefault('layout_pages', config['pages'])
+            c['width_mm'] = config.get('width_mm', 180)
+            c['height_mm'] = config.get('height_mm', 240)
         cls.validate_config(c)
         root.mkdir(parents=True, exist_ok=True)
         write(root / 'run.json', dict(run_id=uuid.uuid4().hex, source=str(source), created_at=now(), environment=environment()))
@@ -115,7 +121,17 @@ class Run:
 
     @staticmethod
     def validate_config(c):
-        require(isinstance(c['pages'], int) and c['pages'] >= 2 and c['pages'] % 2 == 0, '内页必须为不小于 2 的偶数')
+        style = c.get('book_style','editorial')
+        require(style in ('magazine','editorial'), '未知照片书风格')
+        target = c.get('layout_pages')
+        if target is not None:
+            require(type(target) is int and target > 0, '指定内页数必须为正整数')
+        if style == 'magazine':
+            require(type(c['pages']) is int and c['pages'] > 0, '内页数必须为正整数')
+            require(abs(c['width_mm']*4-c['height_mm']*3)<.001,'旅行杂志风使用 3:4 竖版')
+        else:
+            count = c.get('layout_pages', c['pages'])
+            require(type(count) is int and count >= 2 and count % 2 == 0, '内页必须为不小于 2 的偶数')
         require(0 < c['min_photos'] <= c['target_photos'] <= c['max_photos'], '照片数量范围不合法')
         require(c['width_mm'] >= 100 and c['height_mm'] >= 100, '当前六种模板要求页面宽高至少 100 mm')
         require(c['neighbor_count'] > 0 and c['phash_neighbor_limit'] > 0, '候选数量必须为正')
@@ -137,6 +153,8 @@ class Run:
 
     def stage_config_hash(self, stage):
         keys = CONFIG_FIELDS[stage] + ['rule_version', 'test_mode']
+        if stage in ('layout','render'):
+            keys += [k for k in ('book_style','layout_pages','cover_photo_id','cover_policy','inherited_book_title','required_captions') if k in self.config]
         return fingerprint({k: self.config.get(k) for k in keys})
 
     def heads(self):

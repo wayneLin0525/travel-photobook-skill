@@ -4,6 +4,8 @@
   const $ = id => document.getElementById(id);
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   let flip, mobile = false, current = 0, direction = 1, resizeTimer, statusTimer, initialized = false, lastSize = '';
+  const magazine = book.style === 'magazine_v1';
+  if (magazine) document.body.classList.add('magazine');
   $('title').textContent = book.title;
   $('page-number').max = book.pageCount;
 
@@ -38,6 +40,11 @@
     const ids = visibleIndices(index);
     const content = ids.map(i => book.pages[i]).filter(p => p.kind === 'page');
     $('page-label').textContent = content.length ? `${content.map(p => p.label).join(' — ')} / ${book.pageCount}` : book.pages[index].label;
+    if (magazine) {
+      $('next').textContent = index === 0 ? '打开照片书 →' : '下一页 →';
+      $('next').setAttribute('aria-label', index === 0 ? '打开照片书' : '下一页');
+      $('close-book').hidden = index === 0;
+    }
     $('previous').disabled = index === 0;
     $('next').disabled = index >= book.pages.length - 1;
     $('zoom').disabled = !ids.some(i => book.pages[i].image);
@@ -67,9 +74,12 @@
         img.draggable = false; node.append(img);
       } else if (p.kind === 'back') {
         const board = document.createElement('div'); board.className = 'end-board';
-        const title = document.createElement('strong'); title.textContent = book.title.split('·')[0].trim();
-        const text = document.createElement('small'); text.textContent = 'THE JOURNEY STAYS';
-        board.append(title, text); node.append(board);
+        if (!magazine) {
+          const title = document.createElement('strong'); title.textContent = book.title.split('·')[0].trim();
+          const text = document.createElement('small'); text.textContent = 'THE JOURNEY STAYS';
+          board.append(title, text);
+        }
+        node.append(board);
       }
       shell.append(node);
     });
@@ -101,6 +111,7 @@
     if (index >= 0 && index < book.pages.length) go(index);
   }
   $('previous').onclick = () => step(-1); $('next').onclick = () => step(1);
+  $('close-book').onclick = () => go(0, false);
   const drawer = $('drawer'), zoomDialog = $('zoom-dialog');
   $('contents').onclick = () => { drawer.showModal(); $('contents').setAttribute('aria-expanded', 'true'); };
   $('close-drawer').onclick = () => drawer.close();

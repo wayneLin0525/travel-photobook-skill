@@ -22,15 +22,18 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--release-base-url', help='Actual HTTPS asset directory, e.g. a published version URL')
     parser.add_argument('--local-manifest', action='store_true', help='Create a private skill copy for local installation testing')
+    parser.add_argument('--dist-root', type=Path, default=ROOT/'dist', help='独立构建目录')
     args = parser.parse_args()
+    dist=args.dist_root.resolve()
+    dist.mkdir(parents=True,exist_ok=True)
     if not (RESOURCES / 'fonts/NotoSansSC-Regular.ttf').is_file():
         subprocess.run([sys.executable, str(ROOT / 'scripts/prepare_font.py')], check=True)
     build = ROOT / 'build'; build.mkdir(exist_ok=True)
-    write(RESOURCES/'build-provenance.json',dict(version='0.2.2',platform=platform_tag(),
+    write(RESOURCES/'build-provenance.json',dict(version='0.3.0',platform=platform_tag(),
         source_sha256={p.name:file_hash(p) for p in sorted((ROOT/'src/photobook').glob('*.py'))}))
     os.environ['PYINSTALLER_CONFIG_DIR'] = str(build / 'pyinstaller-cache')
     command = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--onedir', '--name', 'photobook-engine',
-               '--paths', str(ROOT / 'src'), '--distpath', str(ROOT / 'dist'), '--workpath', str(build / 'engine'),
+               '--paths', str(ROOT / 'src'), '--distpath', str(dist), '--workpath', str(build / 'engine'),
                '--specpath', str(build), '--add-data', f'{RESOURCES}:photobook/resources',
                '--add-data', f'{ROOT / "src/photobook/web"}:photobook/web', '--collect-data', 'open_clip',
                '--collect-data', 'timm', '--copy-metadata', 'open_clip_torch', '--copy-metadata', 'torch',
@@ -53,15 +56,14 @@ def main():
             command.extend(['--add-binary',f'{extension}:torchvision'])
     command.append(str(ROOT / 'scripts/engine_entry.py'))
     subprocess.run(command, check=True, cwd=ROOT)
-    folder = ROOT / 'dist/photobook-engine'
+    folder = dist / 'photobook-engine'
     # Keep licenses in the runtime, never as an extra user photo-book artifact.
     licenses = folder / 'licenses'; licenses.mkdir(exist_ok=True)
     shutil.copy2(ROOT / 'THIRD_PARTY_NOTICES.md', licenses)
     shutil.copy2(ROOT / 'LICENSE', licenses / 'LICENSE.travel-photobook')
     (folder / 'CORRESPONDING_SOURCE.txt').write_text(
-        'Travel Photo Book 0.2.2 — GNU AGPL-3.0-only\n'
-        'Source and build instructions: https://github.com/wayneLin0525/travel-photobook-skill/tree/v0.2.2\n'
-        'Source archive: https://github.com/wayneLin0525/travel-photobook-skill/archive/refs/tags/v0.2.2.zip\n'
+        'Travel Photo Book 0.3.0 — GNU AGPL-3.0-only\n'
+        'Source project: https://github.com/wayneLin0525/travel-photobook-skill\n'
         'Dependency versions: runtime-environment.json; dependency notices: licenses/\n', encoding='utf-8')
     distributions = []
     for distribution in importlib.metadata.distributions():
@@ -74,21 +76,21 @@ def main():
                     dest = licenses / name / str(relative).replace('..', '_')
                     dest.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(path, dest)
     write(folder / 'runtime-environment.json', dict(platform=platform_tag(), python=sys.version, packages=distributions))
-    archive = ROOT / 'dist' / f'photobook-engine-0.2.2-{platform_tag()}.zip'
+    archive = dist / f'photobook-engine-0.3.0-{platform_tag()}.zip'
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
         for path in sorted(folder.rglob('*')):
             if path.is_file():
                 z.write(path, path.relative_to(folder.parent).as_posix())
     digest = file_hash(archive)
     write(archive.with_suffix('.json'), dict(filename=archive.name, sha256=digest, bytes=archive.stat().st_size,
-                                            platform=platform_tag(), version='0.2.2', model_included=False))
+                                            platform=platform_tag(), version='0.3.0', model_included=False))
     if args.release_base_url:
         if not args.release_base_url.startswith('https://'):
             parser.error('release-base-url必须为真实HTTPS地址')
         skill = ROOT / 'skills/travel-photobook'
         url = args.release_base_url.rstrip('/') + '/' + archive.name
     elif args.local_manifest:
-        skill = ROOT / 'dist/local-test-skill/travel-photobook'
+        skill = dist / 'local-test-skill/travel-photobook'
         shutil.copytree(ROOT / 'skills/travel-photobook', skill, dirs_exist_ok=True)
         url = archive.as_uri()
     else:

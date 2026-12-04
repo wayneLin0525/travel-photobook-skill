@@ -16,6 +16,17 @@
 
 不需要自己安装模型、整理照片或设置排版参数。有想法时，也可以顺便告诉它，例如“多保留家人的照片”。
 
+## 两种旅行照片书
+
+两款样书使用同一组 10 张 AI 生成的海口旅行照片。在 GitHub 打开样书链接后，可下载 HTML 并在浏览器离线翻阅。
+
+| 旅行纪实风 · 默认 | 旅行杂志风 |
+| --- | --- |
+| ![方形封面与纪实内页](examples/editorial.jpg) | ![竖版封面与杂志内页](examples/magazine.jpg) |
+| 用章节标题、地点和日期串起旅行。[写实样书](examples/editorial-sample.html) · [占位版](examples/editorial-wireframe.html) | 暖纸色竖版封面，每页用 1–4 张照片讲一个片段。[写实样书](examples/magazine-sample.html) · [占位版](examples/magazine-wireframe.html) |
+
+可以对助手说“用旅行杂志风把这个文件夹做成书”，或者“把刚才那本换成杂志风，保留原来的版本”。说“先用我的照片给我看看两款”，助手会在选片后展示同一段旅程的封面与跨页。从 0.2.2 升级时，让助手重新安装本仓库的 Skill，或重新导入 [v0.3.0 公开测试包](https://github.com/wayneLin0525/travel-photobook-skill/releases/tag/v0.3.0)。新版旅行杂志风会比较全程照片，优先用能介绍目的地的风景、城市远景或地标全景作封面。
+
 ## 你会得到什么
 
 - **一本 PDF 照片书**：方便保存和打印。

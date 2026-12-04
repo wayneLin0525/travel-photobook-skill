@@ -196,8 +196,28 @@ def prepare(run, stage):
         if run.config.get('location_required') and stage in ['cluster','event_select','select','story','layout','qa']:
             from .locations import location_context
             task['locations']=location_context(run,context)
-        if stage=='layout':task['layout_policy']=default_policy()
-        write(folder/f'{tid}.json',task);write(folder/f'{tid}.answer.example.json',answer_example(stage,targets))
+        example=answer_example(stage,targets)
+        if stage=='layout':
+            prior=run.root/'previous-layout.json'
+            if prior.is_file():
+                task['previous_layout']=read(prior)
+            if run.config.get('book_style')=='magazine':
+                from . import magazine
+                task['layout_policy']={'design_system':magazine.SYSTEM}
+                draft=magazine.propose(run)
+                task['prompt']='审阅杂志风草稿。按章节连续放 1–4 张完整照片，章名可在目录阅读。选择同张数的 layout_id 或拆页保护合影和主体。杂志内页仅印版式自带点缀。所有留白按原样保留，不写图注、日期或页脚。新作或重做封面须看全书照片，从不同章节比较能介绍目的地的山水、城市远景、地标全景，按代表性和方窗构图排列 1–3 张 cover_shortlist；无风景可用带有明确环境的旅伴或活动全景。肉铺、菜品和交通工具局部不能充当全程封面。候选格式见执行协议。实际比较原照与方窗，合影、靠边人脸、重要主体受损或无法确认时用全图。按协议填写 naming_evidence，程序生成最终书名，书名下方留白。'
+                task['layouts']={k:v['name'] for k,v in magazine.catalogue().items()}
+                from .magazine_cover import visits
+                task['confirmed_visits'] = [dict(photo_id=r['photo_id'], city=r['city'], city_status=r['city_status'],
+                                                  place=r['place'], place_status=r['place_status'])
+                                            for r in visits(run)]
+                example.update(draft)
+            else:
+                task['layout_policy']=default_policy()
+            if prior.is_file() and run.config.get('book_style')!='magazine':
+                for key in ('cover_title','cover_subtitle','cover_caption','cover_photo_id'):
+                    if key in task['previous_layout']:example[key]=task['previous_layout'][key]
+        write(folder/f'{tid}.json',task);write(folder/f'{tid}.answer.example.json',example)
         tasks.append(task)
     batch=dict(batch_id=batch_id,stage=stage,dependencies=deps,config_hash=run.config_hash(),created_at=now(),
                proposal=proposal,tasks=tasks,context_review_version=2)
@@ -437,6 +457,16 @@ def finish(run, folder):
         policy=batch['tasks'][0].get('layout_policy')
         try:
             if policy:a=resolve_answer(a,policy)
+            if run.config.get('book_style') == 'magazine':
+                from . import magazine
+                from .magazine_cover import naming, select_cover, visual_cover
+                if visual_cover(run):
+                    shortlist = a.get('cover_shortlist')
+                    cover = select_cover(run, run.snapshot('story')['data']['selected'], shortlist)
+                    row = next(row for row in shortlist if row['photo_id'] == cover)
+                    a['cover_photo_id'] = cover
+                    a['cover_crop'] = magazine.square_crop(run.photos()[cover]) if row['framing'] == 'square' else [0,0,1,1]
+                a['cover_title'] = naming(run, a.get('naming_evidence', {}))
             validate_plan(run,a)
             checks=assess_plan(run,a)
         except WorkflowError as error:
@@ -455,12 +485,12 @@ def finish(run, folder):
                 rows.append(dict(photo_id=item['photo_id'],action='place',page_id=page['number'],executor=a['reviewer'],
                     reason_code='layout_role',reason_text=item['reason'],evidence=evidence))
         data=dict(pages=a['pages'],cover_photo_id=a.get('cover_photo_id'),reuse_reason=a.get('reuse_reason',''))
-        for key in ['design_system','layout_policy','cover_title','cover_subtitle','cover_caption']:
+        for key in ['design_system','layout_policy','cover_title','cover_subtitle','cover_caption','cover_crop','naming_evidence','cover_shortlist']:
             if key in a:data[key]=a[key]
         if checks:data['design_checks']=checks
     elif stage=='qa':
         pages=a.get('page_reviews',[]);numbers=[p.get('number') for p in pages]
-        expected=list(range(1,run.config['pages']+1))+['cover']
+        expected=list(range(1,len(run.snapshot('layout')['data']['pages'])+1))+['cover']
         require(len(numbers)==len(expected) and set(numbers)==set(expected),'必须审阅封面和全部实际 PDF 页')
         for p in pages:
             require(p.get('status') in ['pass','issue'] and p.get('reason'),'页面检查缺少状态或理由')

@@ -9,13 +9,16 @@ elseif ($arch -eq 'arm64') { $platform = 'windows-arm64' }
 else { throw '尚未发布此Windows架构的运行包。' }
 $cache = if ($env:PHOTOBOOK_CACHE) { $env:PHOTOBOOK_CACHE } else { Join-Path $env:LOCALAPPDATA 'travel-photobook' }
 $manifest = Join-Path $skillDir "assets/runtime/$platform"
+if (!(Test-Path "$manifest.url") -and !(Test-Path "$manifest.sha256")) {
+    $manifest = Join-Path $PSScriptRoot "runtime-$platform"
+}
 if (!(Test-Path "$manifest.url") -or !(Test-Path "$manifest.sha256")) { throw '尚未配置已发布运行包，技能说明下载不等于安装完成。' }
 $url = (Get-Content "$manifest.url" -Raw).Trim()
 $expected = (Get-Content "$manifest.sha256" -Raw).Trim()
 if ($expected -notmatch '^[0-9a-f]{64}$') { throw '运行包校验值无效。' }
 $localRelease = $url.StartsWith('file://') -and $env:PHOTOBOOK_ALLOW_LOCAL_RELEASE -eq '1'
 if (!$url.StartsWith('https://') -and !$localRelease) { throw '运行包地址必须是HTTPS。' }
-$parent = Join-Path $cache 'runtime/0.2.2'
+$parent = Join-Path $cache 'runtime/0.3.0'
 $target = Join-Path $parent "$platform-$expected"
 $engine = Join-Path $target 'photobook-engine/photobook-engine.exe'
 if (!(Test-Path $engine) -or !(Test-Path (Join-Path $target '.ready'))) {

@@ -60,12 +60,12 @@ def deliver(run, destination, *, version=None, edge=1600):
             for key in ('cover_pdf', 'design_pdf'):
                 with fitz.open(run.root / data[key]) as doc:
                     combined.insert_pdf(doc)
-            combined.set_metadata({'title': run.config['title'], 'author': 'Travel Photo Book'})
+            combined.set_metadata({'title': manifest['title'], 'author': 'Travel Photo Book'})
             combined.save(pdf_path, garbage=4, deflate=True)
         (staging / '照片书.html').write_text(template, encoding='utf-8')
         with fitz.open(pdf_path) as doc:
             require(len(doc) == manifest['inner_pages'] + 1, '最终合订PDF页数错误')
-        overview = build_overview(pdf_path, staging / DELIVERY_FILENAMES['overview'])
+        overview = build_overview(pdf_path, staging / DELIVERY_FILENAMES['overview'], allow_odd=run.config.get('book_style')=='magazine')
         require({p.name for p in staging.iterdir()} == set(DELIVERY_FILENAMES.values()), '成品目录必须恰好三个文件')
         run.verify_sources()
         require(all(run.snapshot(s)['revision'] == rev for s, rev in snapshots.items()), '发布期间审阅版本发生变化')
