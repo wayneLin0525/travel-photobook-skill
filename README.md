@@ -10,7 +10,11 @@
 
 > 用这个技能，把「我的照片文件夹」做成照片书：https://github.com/wayneLin0525/travel-photobook-skill
 
-首次使用时，助手会自动安装技能并准备所需组件。安装之后，直接说：
+在 WorkBuddy 里通过 GitHub 测试时，即使已经装过市场版，也可以直接发送下面这一句。
+
+> 请从 https://github.com/wayneLin0525/travel-photobook-skill 的 main 分支读取 skills/travel-photobook/SKILL.md，使用该目录里的启动器，把我选定的旅行照片文件夹做成一本旅行杂志风照片书。
+
+助手会从对应系统的公开发行包准备运行组件。安装之后，直接说：
 
 > 把这个文件夹做成照片书。
 
@@ -25,7 +29,7 @@
 | ![方形封面与纪实内页](examples/editorial.jpg) | ![竖版封面与杂志内页](examples/magazine.jpg) |
 | 用章节标题、地点和日期串起旅行。[写实样书](examples/editorial-sample.html) · [占位版](examples/editorial-wireframe.html) | 暖纸色竖版封面，每页用 1–4 张照片讲一个片段。[写实样书](examples/magazine-sample.html) · [占位版](examples/magazine-wireframe.html) |
 
-可以对助手说“用旅行杂志风把这个文件夹做成书”，或者“把刚才那本换成杂志风，保留原来的版本”。说“先用我的照片给我看看两款”，助手会在选片后展示同一段旅程的封面与跨页。从 0.2.2 升级时，让助手重新安装本仓库的 Skill，或重新导入 [v0.3.0 公开测试包](https://github.com/wayneLin0525/travel-photobook-skill/releases/tag/v0.3.0)。新版旅行杂志风会比较全程照片，优先用能介绍目的地的风景、城市远景或地标全景作封面。
+可以对助手说“用旅行杂志风把这个文件夹做成书”，或者“把刚才那本换成杂志风，保留原来的版本”。说“先用我的照片给我看看两款”，助手会在选片后展示同一段旅程的封面与跨页。新版旅行杂志风会比较全程照片，优先用能介绍目的地的风景、城市远景或地标全景作封面。
 
 ## 你会得到什么
 
@@ -35,7 +39,6 @@
 
 原始照片会保留，制作结果另存为新文件。再次制作时保存为新版本，保留之前的结果。
 
-*WorkBuddy 跨平台测试请导入 [0.3.1-beta.2 桌面测试包](https://github.com/wayneLin0525/travel-photobook-skill/releases/download/v0.3.1-beta.2/travel-photobook-0.3.1-beta.2-workbuddy.zip)。启动器会按设备选择引擎。*
 
 ## 照片书是怎么做出来的
 
