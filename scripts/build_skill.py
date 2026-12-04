@@ -1,5 +1,6 @@
 """Build a portable skill ZIP, including the flat WorkBuddy marketplace format."""
 import argparse
+import re
 import shutil
 import tempfile
 import zipfile
@@ -11,7 +12,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--platform', choices=['generic', 'workbuddy', 'workbuddy-market'], default='generic')
     parser.add_argument('--author', help='Required for WorkBuddy marketplace metadata')
+    parser.add_argument('--version', default='0.3.0', help='Skill distribution version, including an optional prerelease suffix')
     args = parser.parse_args()
+    if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?', args.version):
+        parser.error('无效的技能包版本号')
     workbuddy = args.platform in ('workbuddy', 'workbuddy-market')
     marketplace = args.platform == 'workbuddy-market'
     if workbuddy and not args.author:
@@ -31,7 +35,7 @@ def main():
             data = yaml.safe_load(header)
             data.update(display_name='旅行照片书', display_name_en='Travel Photo Book',
                         description_zh=data['description'], description_en='Turn a travel photo folder into a curated PDF, an offline flipbook HTML and a spread overview image.',
-                        version='0.3.0', author=args.author)
+                        version=args.version, author=args.author)
             path.write_text('---\n' + yaml.safe_dump(data, allow_unicode=True, sort_keys=False) + '---' + body, encoding='utf-8')
         archive_root = folder.parent
         if marketplace:
@@ -49,7 +53,7 @@ def main():
                         if len(path.relative_to(archive_root).parts) > 2]
             if too_deep:
                 parser.error('WorkBuddy 开放平台包存在多层子目录：' + ', '.join(too_deep))
-        destination = ROOT / 'dist' / f'travel-photobook-0.3.0-{args.platform}.zip'
+        destination = ROOT / 'dist' / f'travel-photobook-{args.version}-{args.platform}.zip'
         destination.parent.mkdir(exist_ok=True)
         with zipfile.ZipFile(destination, 'w', zipfile.ZIP_DEFLATED) as z:
             for path in files:

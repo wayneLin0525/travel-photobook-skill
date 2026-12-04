@@ -4,17 +4,33 @@ set -eu
 skill_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 if [ -n "${PHOTOBOOK_ENGINE:-}" ]; then exec "$PHOTOBOOK_ENGINE" "$@"; fi
 case "$(uname -s)-$(uname -m)" in
-  Darwin-arm64)
-    platform=macos-arm64
-    os_version=$(sw_vers -productVersion)
-    if [ "${os_version%%.*}" -lt 14 ]; then
-      printf '当前运行包需要 macOS 14 或更高版本；检测到 macOS %s。\n' "$os_version" >&2
-      exit 2
-    fi ;;
-  Darwin-x86_64) platform=macos-x64 ;;
+  Darwin-arm64) platform=macos-arm64 ;;
+  Darwin-x86_64)
+    if [ "$(sysctl -in sysctl.proc_translated 2>/dev/null || true)" = 1 ]; then
+      platform=macos-arm64
+    else platform=macos-x64; fi ;;
   Linux-x86_64) platform=linux-x64 ;;
   *) printf '%s\n' '尚未发布此系统/架构的运行包。' >&2; exit 2 ;;
 esac
+manifest="$skill_dir/assets/runtime/$platform"
+if [ ! -f "$manifest.url" ] && [ ! -f "$manifest.sha256" ]; then
+  manifest="$skill_dir/scripts/runtime-$platform"
+fi
+if [ -f "$manifest.minos" ]; then
+  minimum=$(cat "$manifest.minos")
+  current=$(sw_vers -productVersion)
+  if ! awk -v current="$current" -v minimum="$minimum" 'BEGIN {
+    if (minimum !~ /^[0-9]+([.][0-9]+)*$/) exit 1
+    split(current, a, "."); split(minimum, b, ".")
+    for (i = 1; i <= 3; i++) {
+      if (a[i]+0 < b[i]+0) exit 1
+      if (a[i]+0 > b[i]+0) exit 0
+    }
+  }'; then
+    printf '此 %s 运行包最低需要 macOS %s，当前为 %s。\n' "$platform" "$minimum" "$current" >&2
+    exit 2
+  fi
+fi
 version=0.3.0
 # In a source checkout, use the independently built local candidate on this platform.
 repo_root="$skill_dir/../.."
@@ -23,10 +39,6 @@ if [ -f "$repo_root/pyproject.toml" ] && [ -x "$candidate" ]; then exec "$candid
 if [ -n "${PHOTOBOOK_CACHE:-}" ]; then cache=$PHOTOBOOK_CACHE
 elif [ "$(uname -s)" = Darwin ]; then cache="$HOME/Library/Caches/travel-photobook"
 else cache="${XDG_CACHE_HOME:-$HOME/.cache}/travel-photobook"; fi
-manifest="$skill_dir/assets/runtime/$platform"
-if [ ! -f "$manifest.url" ] && [ ! -f "$manifest.sha256" ]; then
-  manifest="$skill_dir/scripts/runtime-$platform"
-fi
 if [ ! -f "$manifest.url" ] || [ ! -f "$manifest.sha256" ]; then
   printf '%s\n' "尚未配置 $platform 的已发布运行包。请查看此平台的支持状态。" >&2; exit 2
 fi

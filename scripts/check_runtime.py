@@ -37,7 +37,7 @@ def main():
         env.update(PHOTOBOOK_ALLOW_LOCAL_RELEASE='1', PHOTOBOOK_CACHE=str(cache))
         scripts = dist / 'local-test-skill/travel-photobook/scripts'
         if sys.platform == 'win32':
-            system = Path(env['SystemRoot']) / 'System32'
+            system = Path(os.environ['SystemRoot']) / 'System32'
             env['PATH'] = os.pathsep.join(map(str, (system, system.parent)))
             shell = system / 'WindowsPowerShell/v1.0/powershell.exe'
             launcher = [str(shell), '-NoProfile', '-NonInteractive', '-File', str(scripts / 'photobook.ps1')]

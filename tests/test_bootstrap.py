@@ -56,3 +56,26 @@ def test_hash_failure_never_executes_or_keeps_partial_install(tmp_path):
     assert result.returncode!=0 and '校验失败' in result.stderr
     assert not list(Path(env['PHOTOBOOK_CACHE']).rglob('.ready'))
     assert not list(Path(env['PHOTOBOOK_CACHE']).rglob('.install-*'))
+
+
+@pytest.mark.parametrize('manifest_prefix', ['assets/runtime/', 'scripts/runtime-'])
+def test_old_macos_uses_minimum_from_selected_manifest(tmp_path, manifest_prefix):
+    skill, script, env = setup(tmp_path)
+    commands = tmp_path / 'bin'
+    commands.mkdir()
+    for name, body in {
+        'uname': 'case "$1" in -s) echo Darwin;; -m) echo arm64;; esac',
+        'sw_vers': 'echo 13.6.1',
+    }.items():
+        stub = commands / name
+        stub.write_text('#!/bin/sh\n' + body + '\n')
+        stub.chmod(0o755)
+    env['PATH'] = str(commands) + ':/usr/bin:/bin'
+    prefix = skill / (manifest_prefix + 'macos-arm64')
+    prefix.parent.mkdir(parents=True, exist_ok=True)
+    prefix.with_suffix('.url').write_text('https://example.invalid/unused')
+    prefix.with_suffix('.sha256').write_text('0' * 64)
+    prefix.with_suffix('.minos').write_text('14.0')
+    result = subprocess.run(['/bin/sh', str(script), 'doctor'], env=env, capture_output=True, text=True)
+    assert result.returncode != 0 and 'macOS 14.0' in result.stderr and '13.6.1' in result.stderr
+    assert not Path(env['PHOTOBOOK_CACHE']).exists()
