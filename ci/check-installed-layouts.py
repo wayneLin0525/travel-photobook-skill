@@ -11,6 +11,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from public_book import check_public_book
 from photobook.core import Run, read, write
 from photobook.driver import restyle
 from photobook.magazine import propose
@@ -37,6 +38,10 @@ def main():
     os.environ['PHOTOBOOK_FONT'] = next(c['path'] for c in info['checks'] if c['name'] == 'font')
     with tempfile.TemporaryDirectory() as directory:
         base = Path(directory)
+        def call(*args):
+            return json.loads(subprocess.check_output([*launcher, *map(str, args)], env=env, encoding='utf-8'))
+
+        check_public_book(call, base, ROOT / 'examples')
         run = Run.create(make_photos(base / '照片', 500), base / '纪实', config())
         packaged('scan', run.root)
         complete(run, 'screen')

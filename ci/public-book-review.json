@@ -1,0 +1,435 @@
+{
+  "sources": {
+    "z-copy.jpg": "0ce9d20cc66f040e009445406d1602a7d698295320c59973c39fd1557dd503dd",
+    "magazine.jpg": "173af926955e503a1e91edaa9ef90e5c6101c11355c01cee1508beee81ae0d68",
+    "editorial.jpg": "0ce9d20cc66f040e009445406d1602a7d698295320c59973c39fd1557dd503dd"
+  },
+  "doc": {
+    "answers": {
+      "cluster-0001": {
+        "events": [
+          {
+            "event_id": "E001",
+            "title": "骑楼里的早晨",
+            "photo_ids": [
+              "P2238830d7a3c388b",
+              "P131c61c8cd5d7a6b"
+            ],
+            "reason": "两张都包含骑楼街道、早餐与早市这组题材。",
+            "people": [],
+            "uncertainty": "拍摄地未核实"
+          }
+        ]
+      },
+      "cluster-global_events": {
+        "event_groups": [
+          {
+            "event_id": "E001",
+            "source_event_ids": [
+              "E001"
+            ],
+            "title": "骑楼里的早晨",
+            "reason": "两张都是同组骑楼和早市照片的展示图。"
+          }
+        ]
+      },
+      "dedup-0001": {
+        "decisions": [
+          {
+            "photo_id": "P2238830d7a3c388b",
+            "action": "keep",
+            "reason_code": "approved_sample",
+            "reason_text": "三张方形页面，左侧是完整的骑楼街景，中间早餐摊，右侧早市。",
+            "evidence": {
+              "observed": "三张方形页面，左侧是完整的骑楼街景，中间早餐摊，右侧早市。"
+            },
+            "related_photo_ids": [],
+            "role": "narrative"
+          },
+          {
+            "photo_id": "P131c61c8cd5d7a6b",
+            "action": "keep",
+            "reason_code": "approved_sample",
+            "reason_text": "竖版封面和两张内页对照，能看到骑楼街景、早餐和市场的多图排版。",
+            "evidence": {
+              "observed": "竖版封面和两张内页对照，能看到骑楼街景、早餐和市场的多图排版。"
+            },
+            "related_photo_ids": [],
+            "role": "narrative"
+          }
+        ]
+      },
+      "event_select-0001": {
+        "decisions": [
+          {
+            "photo_id": "P2238830d7a3c388b",
+            "action": "candidate",
+            "reason_code": "approved_sample",
+            "reason_text": "三张方形页面，左侧是完整的骑楼街景，中间早餐摊，右侧早市。",
+            "evidence": {
+              "observed": "三张方形页面，左侧是完整的骑楼街景，中间早餐摊，右侧早市。"
+            },
+            "related_photo_ids": [],
+            "role": "narrative"
+          },
+          {
+            "photo_id": "P131c61c8cd5d7a6b",
+            "action": "candidate",
+            "reason_code": "approved_sample",
+            "reason_text": "竖版封面和两张内页对照，能看到骑楼街景、早餐和市场的多图排版。",
+            "evidence": {
+              "observed": "竖版封面和两张内页对照，能看到骑楼街景、早餐和市场的多图排版。"
+            },
+            "related_photo_ids": [],
+            "role": "narrative"
+          }
+        ]
+      },
+      "layout-0001": {
+        "design_system": "editorial_v1",
+        "cover_photo_id": "P2238830d7a3c388b",
+        "cover_title": "骑楼里的早晨",
+        "pages": [
+          {
+            "number": 1,
+            "template": "single",
+            "title": "街景与早点",
+            "caption": "",
+            "reason": "三张方形页面，左侧是完整的骑楼街景，中间早餐摊，右侧早市。",
+            "text_sources": [
+              "P2238830d7a3c388b"
+            ],
+            "items": [
+              {
+                "photo_id": "P2238830d7a3c388b",
+                "role": "hero",
+                "crop": [
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                "reason": "保留整幅样图以核对三个并列页面。"
+              }
+            ]
+          },
+          {
+            "number": 2,
+            "template": "single",
+            "title": "早市的版面",
+            "caption": "",
+            "reason": "竖版封面和两张内页对照，能看到骑楼街景、早餐和市场的多图排版。",
+            "text_sources": [
+              "P131c61c8cd5d7a6b"
+            ],
+            "items": [
+              {
+                "photo_id": "P131c61c8cd5d7a6b",
+                "role": "hero",
+                "crop": [
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                "reason": "保留整幅样图以核对三个并列页面。"
+              }
+            ]
+          }
+        ]
+      },
+      "locate-0001": {
+        "sources": [],
+        "records": [
+          {
+            "photo_id": "P2238830d7a3c388b",
+            "city": null,
+            "place": null,
+            "city_status": "unknown",
+            "place_status": "unknown",
+            "visited": false,
+            "kind": "unknown",
+            "confidence": "low",
+            "label": "公开样书的版式演示图",
+            "uncertainty": "样书截图不提供拍摄原点。",
+            "evidence": {
+              "method": "核对公开展示图和内嵌元数据",
+              "observed": "三张方形页面，左侧是完整的骑楼街景，中间早餐摊，右侧早市。",
+              "source_ids": [],
+              "related_photo_ids": []
+            }
+          },
+          {
+            "photo_id": "P131c61c8cd5d7a6b",
+            "city": null,
+            "place": null,
+            "city_status": "unknown",
+            "place_status": "unknown",
+            "visited": false,
+            "kind": "unknown",
+            "confidence": "low",
+            "label": "公开样书的版式演示图",
+            "uncertainty": "样书截图不提供拍摄原点。",
+            "evidence": {
+              "method": "核对公开展示图和内嵌元数据",
+              "observed": "竖版封面和两张内页对照，能看到骑楼街景、早餐和市场的多图排版。",
+              "source_ids": [],
+              "related_photo_ids": []
+            }
+          },
+          {
+            "photo_id": "P82d3d7ab1fa96790",
+            "city": null,
+            "place": null,
+            "city_status": "unknown",
+            "place_status": "unknown",
+            "visited": false,
+            "kind": "unknown",
+            "confidence": "low",
+            "label": "公开样书的版式演示图",
+            "uncertainty": "样书截图不提供拍摄原点。",
+            "evidence": {
+              "method": "核对公开展示图和内嵌元数据",
+              "observed": "三张方形页面，左侧是完整的骑楼街景，中间早餐摊，右侧早市。",
+              "source_ids": [],
+              "related_photo_ids": []
+            }
+          }
+        ]
+      },
+      "screen-0001": {
+        "decisions": [
+          {
+            "photo_id": "P2238830d7a3c388b",
+            "action": "keep",
+            "reason_code": "approved_sample",
+            "reason_text": "三张方形页面，左侧是完整的骑楼街景，中间早餐摊，右侧早市。",
+            "evidence": {
+              "observed": "三张方形页面，左侧是完整的骑楼街景，中间早餐摊，右侧早市。"
+            },
+            "related_photo_ids": [],
+            "role": "narrative"
+          },
+          {
+            "photo_id": "P131c61c8cd5d7a6b",
+            "action": "keep",
+            "reason_code": "approved_sample",
+            "reason_text": "竖版封面和两张内页对照，能看到骑楼街景、早餐和市场的多图排版。",
+            "evidence": {
+              "observed": "竖版封面和两张内页对照，能看到骑楼街景、早餐和市场的多图排版。"
+            },
+            "related_photo_ids": [],
+            "role": "narrative"
+          },
+          {
+            "photo_id": "P82d3d7ab1fa96790",
+            "action": "keep",
+            "reason_code": "approved_sample",
+            "reason_text": "三张方形页面，左侧是完整的骑楼街景，中间早餐摊，右侧早市。",
+            "evidence": {
+              "observed": "三张方形页面，左侧是完整的骑楼街景，中间早餐摊，右侧早市。"
+            },
+            "related_photo_ids": [],
+            "role": "narrative"
+          }
+        ]
+      },
+      "select-0001": {
+        "decisions": [
+          {
+            "photo_id": "P2238830d7a3c388b",
+            "action": "select",
+            "reason_code": "approved_sample",
+            "reason_text": "三张方形页面，左侧是完整的骑楼街景，中间早餐摊，右侧早市。",
+            "evidence": {
+              "observed": "三张方形页面，左侧是完整的骑楼街景，中间早餐摊，右侧早市。"
+            },
+            "related_photo_ids": [],
+            "role": "narrative"
+          },
+          {
+            "photo_id": "P131c61c8cd5d7a6b",
+            "action": "select",
+            "reason_code": "approved_sample",
+            "reason_text": "竖版封面和两张内页对照，能看到骑楼街景、早餐和市场的多图排版。",
+            "evidence": {
+              "observed": "竖版封面和两张内页对照，能看到骑楼街景、早餐和市场的多图排版。"
+            },
+            "related_photo_ids": [],
+            "role": "narrative"
+          }
+        ],
+        "coverage": [
+          {
+            "event_id": "E001",
+            "reason": "两种设计用于对照，均须保留。",
+            "selected_ids": [
+              "P2238830d7a3c388b",
+              "P131c61c8cd5d7a6b"
+            ]
+          }
+        ]
+      },
+      "story-0001": {
+        "decisions": [
+          {
+            "photo_id": "P82d3d7ab1fa96790",
+            "action": "retain_omitted",
+            "reason_code": "approved_sample",
+            "reason_text": "与第一张纪实风展示图逐像素相同，没有新增信息。",
+            "evidence": {
+              "observed": "三张方形页面，左侧是完整的骑楼街景，中间早餐摊，右侧早市。"
+            },
+            "related_photo_ids": [
+              "P2238830d7a3c388b"
+            ],
+            "role": "narrative"
+          }
+        ]
+      },
+      "story-assembly": {
+        "selected": [
+          "P2238830d7a3c388b",
+          "P131c61c8cd5d7a6b"
+        ],
+        "changes": [],
+        "coverage": [
+          {
+            "event_id": "E001",
+            "reason": "两种设计用于对照，均须保留。",
+            "selected_ids": [
+              "P2238830d7a3c388b",
+              "P131c61c8cd5d7a6b"
+            ]
+          }
+        ],
+        "chapters": [
+          {
+            "title": "骑楼里的早晨",
+            "photo_ids": [
+              "P2238830d7a3c388b",
+              "P131c61c8cd5d7a6b"
+            ],
+            "reason": "先看方版街景与早市，再看竖版的同组素材。"
+          }
+        ],
+        "summary": [
+          {
+            "text": "样书展示了街景和早点。",
+            "photo_ids": [
+              "P2238830d7a3c388b",
+              "P131c61c8cd5d7a6b"
+            ]
+          }
+        ]
+      },
+      "qa-0001": {
+        "page_reviews": [
+          {
+            "number": 1,
+            "status": "pass",
+            "reason": "两种样页预览各占一页，街道与内页边缘完整。"
+          },
+          {
+            "number": 2,
+            "status": "pass",
+            "reason": "杂志竖页、市场与早点清楚，标题和页码分离。"
+          },
+          {
+            "number": "cover",
+            "status": "pass",
+            "reason": "横幅三页示例和标题清晰，四周留白。"
+          }
+        ],
+        "unresolved": []
+      }
+    },
+    "proofs": [
+      "iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAIAAADajyQQAAALT0lEQVR42u2b23MbR3bGz+nuuQADYDAAARIAL5IoWqRMr2VZFWmzji1X4nV5c92qPOdfSVWe8pb3VCUPyVZqE1ceklSylfK6rEpKq13FEmVRki2RIi1SvIEEgQEGmGv3yQMkrkyRumRfQhbmaXCb6V/36e/0+aaBYdCB43gwOKbHsQUT+14TUf8EEYkIEPEYgCGi4Bz6SETIGCmliPZojyQYIsZx3Ox2pZSCCyFEEIamYWiaMAzjyLGJvQjknPf84OZX80mS5G1b00QQhgzZxNjoaK0ax/HRikrcJ/dSSgDgnCulOOdJkjDGjuJE2y8eQoi9ASQiIcRRnGAvUsX+yRGlGiToAdgAbAA2ABuADcAGYAOwAdgADI6vmQNAR5YFX+B5RN2Oe0SNKStrC6HtFZBiX5kpZfJ/BkP8TQpT/A3i5YAm7w9Fxhhj7Gn7EBBenVIpJYS2dxN6HSaZJMiQMf66cAiglFJKvgiMABDRMAwhOAD28frO4qtQhWGQtmwuNKXkUzx8rp34fPciotuqa5phWXlF8snQP+NnYj8eEID6Ti4g7r3NAr/T89yXigcg4sLSIyllJmMhQDZjZSxLKfWK0RjFse/7di6nGwYphYwB0dNxR5IyTiI4IA4IEeMkctuuk3c0TWNce1a0FShMFDCSUjLOlFJKJgd13OFgAJDLWEQqnbYQQXCulNzvdn/X8+l3IBEhY+5uw/fcqOv2PwjCUNdFEktAFsrEzuZKpWGiA7qJiITQnLzDuahvbe7WN9sdz+14eV3LE0tXHTVkYGRk0na31U5bll0sSZkcJgjiwBsMl0t9H04Rcc7iOCFFUsb9MCIg5JyQk1K6pgGgVEkSBkRKN8y5X1yZ++LfEpncf7RWLJXuLS5t7rabjfZQeUh3sj/8vY/+8i/+yu+1OeeHhbRhmndu37zziyuf/dfV2/fuVu2c4XZ/fOnd2o9mHvXU+bc/KBQmc7HvlEakjF89jwEiu/rzzx4ufF0qVdPp7Nrq8tT0VLZULFZnFAhknJBHnbq2c9Opjn9z515rc9UZP/3me3/U63oAyEB2PdfKZg3TWN3ZXd7pBK5n56yslSZdzxraS4MZgApWxnFKJysFJ/NOysoGRLfanvzX26UzM61qvbGweOLU+cnpcxTRa4ARUXunvrF4f/PRspVKf/twxTKNCsCJ6YLvB5GEKMbW0pdjOX99/n+u/ecXBdss12oA/TnNV9Y2b9xbnDlzxrIdjMLyUGFXKcdK53K5yNRTVqavAIeSEQBg0GjHK0uZcnFrbSNr6lMjpdA2lW23CIcj66s7X5mFyf4dX2NJRaQsy6rWars7G4+W7s6emxVmrtfxZRxkUpplaMHKtYLW2mnj4tzcyIhj1c5mCyNKJYhIJMdr5ZMnRw3dsG2nkLXyttVsdrqRqo6UdSMVy5cIbP/jQGNXV+dW2t8aY7o+ARtyOTdknDv7xkbSvXLt+sLGhl0qA0l8nSXVk0H79Gef1/LcsDSRhJREXtvveR1RqO48vmFFy42t3bmFzoXJaqhwtZU0O/4IACBIGY+PT35w+UcU9u6vbXq9ThAmU8NOtZRZWa/7gqc17QVStheKlpPZ2VEUtabO1rbcpp/07Mj3PPW96Qvfrqxa1sm8lQKEF4w8O1DukziUvttsdbhmdXthykDf87tuk7Nw+e5n9R3PFFgqZUOjvN5ifrs5N78gNI2IGMMwgXsPVgulimKcCZblOFwoylBWR0qV8TFfAQAhYP8p3CEZkiCCmfHSWKry8HqSredp19huyK4wUE9NTs98ePn9TCatlMLXWt0zRJVIgUmtVgLGby89bGxv7Ww9Wlm+H7fWdaktrjcjobdDNTe/eGNuPo7kk9YQMCZ2dxtrG497YfLD9y7OnnmDKFaJ2nJDLvS229G4BoBARDI2DF0IQc8FCxEQhFhrXJzO/+nMKMkw3RWNx43VxxuN7a36xvqV//5lY9clInl4dj3goQTnvNFuNcCbydFocbjZkWtb9SQOHt6/u7G2EvaCRtNfW1knw0mpRMqEkdQNgxQAgpKJppvnz063Vu+ke9mllZ01Lxbb7dmpStlU36w10obxs3/6m2vXrzu1N5YfPhirDP/BH/544vQkPl3oCKEjMpEfMvPvZ0Ym0rPDp+/8qt12i8XK6MSZfKHEkHYajXQuz7metngcha86xxiyXbfhe731ZquUV6EfK637+PGKL1JWl9zdzfXHD2bfmJHdbre3YaQzcRTkOBEAAkqlqpXyjW5zcfVrfXJ8q9kVhtA08dbkiDlcGfJiPW1mTrw1Tcb8tZ+u3ru78nX1zbOzp6ene0QAwDjf3Fjyuj7F8pOLv0+g4t367JvvXvrdTzIZ87Mrn3phXUVUrjqmYXz6k78dH69d+MGHB87YA8AUUFoI7KKWFBUYi48WmQ65dG727DuTp07Oz90IvHbXdcMo3t5ujVXTBsaa0J5eHVUU6IyiMFqvb6eNXJyo7Za7k2TJjdPDI8KxEy2L7sLFYvf8Jxe+2rD/7if/8OHHnyBjSinOtS8+//n8/K1pO/Pg+i/dXuAY4EPqwvd/Zzvs/ONP/zxEtr0gJirTb1+6/MV//Mu778xefP+jA2fqwXmslHdKjrO4ujF9airvDCVJVCpX8rZdGSnXbWO4XM5y6fpJEvoEdOvh1m+dRM6QiDhnmw3Xcoa+d+H7N768uVBf77Z7XhCrKNBRpIwscWPj6r//9d//8+VLZ7MT56Y++sB+9CCMQob4ROi32t/cumKccGStajbl2ERFC3oaAJg8Bbr0pXRi0LWU4HbWfPvi5f7yDl8KhoikVLNRtzOZdyfPtbddzlmxWEainFMIJQElls6HsnrTaw0XHGJgO6apPYlFhqCA9xI2Xav50+1YrLbDjcKpE4oxEuk0N0QYvf/ee4ZTjNP5oeFKuTiUmj2ZSqU81+OcE8CEFrxtFh97EY82Y198c7+ZShmu3ytkK7ZWfKu2msnRrebKjdvX8rl01raB1IGaL55Pj0qpm/NfP1rfRWMlXyx0/JgIMmkziFSrhysuaKpnkL6+1SAZ+YFfTSU13wNEBIwTdXqs/KvPO1d3drpdf7PZLeWd6nB5cenbQpiYldp2sz36x5dGz10CAAAJKiFSiSTqr6EBv4yW6+llHafXG82EVKOZdDzvz6KQSBl8PMfWM7KrQrfuNQqxiKLkFVUR+3Cnz/+AO1XLShWdoTBOTJ2n0tlc3hYCx6bO8laKqXj6LYdIBkHAKckOj5KUiKhkYuScDz7+uOWFlil+23XddmdytOL1gpYfpPK2U64mUS+KY0RExH7JwBjr35yUPDV1QWkeQHHIzaY42pbifjRSKjGOVn4iyJazE0466v3J7EzWypRHKkqpg4qgZ3YNIGIUhT3PNU2TMabpej8sEZGAiEAmCZFijAMyRGAMn5R9AFLKKAzDMMjZQ8g1w9ABGJFEfH7Jm0Rh+GwFpJRijLmtuq6nzFRWN3QAoWTCOO/XxwAYxwEQabpBwJUCzlS/Kk7iUCmKwl6308o5Q4d7Hk/FI4qiKIr2lbqI2K/i+xH7rBI92Z8EIKVEom4U9hM2Yh/+13qMiAzZd6Of+uWZUlIp2fU6iKCUQmR7bka/XIrjqH+lX9etgMjY877Ac1uOAJRSQRDsNfR1TZWu13q2O6gvKS+3gACAIhn0sy0R9ev/ZxLUYVYP9m0EZOylKw/14nLgpcfr/vbZ7++dv/pFDvum2GdRmaYFR9NXxO9G+P4tR4jsiJrB++bOgaE4eCgxABuADcAGYAOwAdgAbAA2ABuADcD+n9QsxwdMCIHHD4yIturbiZTP2i3HAQwRTdPY76kdjz+fMsZIKXrpo9ojdzy/v+bYyv3/ApUBIE9a8p0zAAAAAElFTkSuQmCC",
+      "iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAIAAADajyQQAAALNUlEQVR42u2byXdcV53Hf79731xzqVSqihTZkjV4wnZwOoRAmnSfJg1h15vmsAIOB0IOsGHBgj+Abe971zs2zYaTA0ngxJC00wkmjo0dW3EUDZY11Vz13qs33N+PRUmyBktHMvTC6npHC9Vw332fe3/3N3zvLQy6bTiOl4Bjeh1bMG3Xa2be9Q4iPvFgiKhpGmxnQyQiInqCwRAxjuP1SkXTNADsTR2RSiQStmXtncknCSwMo49n7jm27fk+Arie5/vdSxfOT54aD8PwybJJ3OXue09PRMysiIBZSimEOCbOAxGFEFJKRGCGJ84OHwG2i/AJJOoH6D5YH6wP1gfrg/XB+mB9sD5YH+zYgx1QqPD+3+Ftf493/Z3b7pAGoih0280DJQAGwEN0c+RCfltjZmJm2irnEQXgAb1ufJJIZTRN36qJtV3VJakYhXAsHRiICICJGTdYkQEAGBkIGBkAqHfjmCFSgAAM4CTTpmH3nuyQo91uVpmIgXXDSqZyuqEj6gAIoJhIxWFPpHgEkxBepxUE3l7wPRU0IiJKIQDAsk0AEELGccxEpGIABiIGBkCUBikFQExKKIYeO7Om6bphHgGMGREZkYk1XY/j6PVf/fK9P/0pGajnLownzp0cyE2Uh0bSuQFSapcxoRBCaL3HPow0wMSMAB/fuBVHqtOqFwbzum05mSFGTQhJzMDA9Y/thEVoGk52hy1tXocH2/oXESOvu3jz+q3/edsw7ZWZa2dvn86dPkvPvpTJF4nC3bIS77sytQN6e/d3b/gd7/aNGy+9/PLgcPHCP57vBnEcM+hWff5mpnEDUtnltdbE86+gwN3NNyd267l7AtEhOGFudbYwnU0ltYnBMSmLH1y9MXXxxUOs7UOAMbOUsrq+XF9ZPHfurJHICtZ1ESWzVjfk6sp9o349Vx7+8MpVaZlS11Ucb+9YaFKAufe2pIIDZxKBWZp6GAWRqx50XVO2Pn/60oTuDBZyRDEz0+ZiYwAhBB4NjKEnLSKHy9WlyamzpFR1fbXVbGXyiTBoxw/eyVr85u9uFDQezOu8zRMykWGYM7f/cu3K664fhIyr1Vq13jYsqzjy1E9e/Ylt20qpfRwvI2IYxU9PFi75Ux/MfBK5ltJMJ5WVuiWEZphiZ3wiovio8hsDYL3ZtBNpQ0lHg06A3Xa9+NTJO9f+WzarDCr0O8nJ4UC3WKkdU63ptbUH7731a59wttL86M4sBmGmWDh98fyPv//aARbV09jTmYF/++bPV+4vjL/E0pBKkd/2rl3/83JlKZnIcbMaVNa8OJ5vtJ957oXp0+doHy+13xoDgWDb9lpDe//enX8uF5v1xv252dHxcWgsz8yvfeXyxOCIPr/cdJI0jRDv2MZAvxvMrVanznxuMjuw1g7I605OTwyUhhHFwVGOmDTNzA8kf/P7Pw5mS5qTv39vqb14r1NZyzLeX1txW42CDELTrkFmtPgUnrmwn21rjzZ1AGLKDCTKYdYPtaXlFbfdsBc+vXXNqTa5GSbeuPJhI7RC3005dd3QQq8LKDdHPTx54sQrX/tGo+N76yumFI6p+WGkYoWb4jkzAzPu9SUMALDw2cq9j1bcErndmX8YG3KxNu9XFiq+nbKTxcJYIVlV9hhgJuXA/gag7Zc4kFLVbj2TSWueaAZerdPyPvt0ZmFZsGq1KwXHspNp6CyXxoaVou3xUSAGETc8GBmbWGs3SqmEcDXhJIxkUjdtqVmSQ9iMv8AUx/Guzs0IH9y88/FHVxPCHq2NZjKZBch3aCnlZIYH89Iw1u4tZ4K2ZWhH84oIgEAAKMmpt/3lpaaZMaqr65e/PH3u7MXPPrkzPzuj5VKkxOLi7ODYmBDIQFsJEQr0/a7XaZXs8kip8O671/JCZiWpUP3yP/9jYWHOGjzFwOvLiy9+6cuTZy+Mj5/knUloV0XT08NVMMNu5er969JL5Ce+mM46QbO9UPeHi9YXnxlbuDffdb3HcfcCYGnVHx3IhtSoL1XHT5w6NTp2/syUEdRd94wWtCMSLtvtTkeR2jYoGEXx0NCgxe7t937/GSUaUfyFyVJ2dKiqW5GTz08Odqqf/u8f37i/2LINc3rqNAP0tj62rqDdsFYfWIls068NDlstX6zP3XSiVKcTRHHjfEGWk6VaNmmYEo7s7hkI0BJap1JPpTK5gZzUNMdxrGTK0ZSJwnEsP5bTI0PpZEIphTucm4iCrmWZaw+8ZhQ0XXfNY0s4ifJQ9szz2dad6zffOjMcnCuXr1z5Q2Gw+Nq5C1s7pr0oUComx4Fzt+7qz/5TY3F2bmGxVNQo4SJyvdV884MKfGjNzC2OvPD1qReAjuY8mAH46YHS4uJcBJww0gjspDMtL2qEIDGaejr/zq0lN2AvYIEYb8UxACmx0fFzQ6P5VOKTd953pAlCIHDKTCzc/vP1u1e/ND5pWula9pI51fnL3bvMCnEjQendpSK8t8+3yqlMPguF1Akn41h+99O2Z6BAFrUAkna6FmGjG8JjBGhgmFma9bthRIJV07btjh+33bgaZ1mpdrNVqTTaHddYr+NG2EMARoA4plIhV2u4UQhOuvDi54dsDauVRuaUxFtX33rz7ZuTU6XRwslniuXPXZi48AWkeMsWe6PfbvLbr9/+6r+UNFpud0buNyTqViKTqhOZplPSpGUIc7I4lEsesPd/wIzB9179YRRGQgiBiEIWiiUh1fOXJ+JzRQPUU89GYRg5CSeK463boxAqjnLF8rde/ZFiJqWAyDR0NwiMRFJzv/rKd3/YUWA5Cce2Dd3QdF0R4+Zg9u5SGDBK5bwh8uutGmt1YVmdWldPWLlUWjPi0bPWzfdnR8upkydGDrVVi4hRGLRbdSHQQAIG0zIRkYGkQACMohARiJSQOjEDEQpUxGHXZ5SEVi+zT2Xytp1EIbd52V55SgBbbxJAL+vjOFaN2ioRMZNp2elMUZHXaq94LgZBhAIcR2psrq3M/fq3/+W6sWFqY6OXmrWu6ra+89pPAajTrgshU5n8/oXmzlLC8zwGEkLU6o0ojgzD6AZBPpPpuBVNinQqFRMJ5s3J2tFcRcGOopt7Bdtmvw8NCPfEGhZoD+SmBvKbn1IMQluuLt2a+U0nStc+0V/+11Lb9ebvXv/3b/8gmUo9Mpk5KMYJgcSoS73RajWajXw223bdpG13Oq7UZC6bJaVACGbFcMCxF9xWCD5iRTzKq1Ec+9tTXd1wDA24EQ7kXBoTMcdha+3i5edyA0XfbcKjlpm2n67RK/8RIVLBqZOjnj8YBGG5WASAfD6bdJw4ikAgMAEz/L0PSiCKbakMIKLk7OmnJ86fWGhT+Mb8H2DdOTkxTYqO4jx6YYwBkHojSqSCbhgEG9bV9XzbNFEgEG2Evf/LPfjNgjVaXDTLGatKTuAmhoojICzav2NtX+EHewJAL8PCfCYNoqd3EKaTMSkgtREamBAf2mLvJMXhUZkfKl+9KntXW0TBrEZGx77/s1+k8tlA0dciVS6Vickw9HifgzV7z3kQAUa8mTNu9c0AG5mTYAAECSj54RoSzNTzioHfiaPw8CJczyKYiRmiMOi06ntXLDCgFBcvX1KxEgiAGEURAPhuKwx8Zgagg9y9iqOu78GhjhbhTk/G24fmcPLjLk+DW2rJnrYb2gkTbT3bhuIIgEL0vm/ZCSnlQ4llz5Ej8biK7MMwe2Rf8jCdevy2uyrOR5ji36Azb1vtf4un6G9K9MH6YH2wPlgfrA/WB+uD9cH6YP9/wfbukh0TME3TdikE4nhM18rqWhhF29mOAxgi2pYlds4YHo8fn0ohaOepGe14rDG15zeJx9bd/xXGKSN9iTeaeAAAAABJRU5ErkJggg==",
+      "iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAIAAADajyQQAAAL/klEQVR42u2aSZMcx3XH38vMqq6u6uq9p3t6NjSAwWAHaICkJIOUxE0KhS374PDFEb74K/jqi0/+FLYUYR98sOQIMWzRphSULAsgiB0ECMyCATAzmKX3pbrWzOdDD4YgpgcEyIMQdFdHR1RXR2blL1/my/f+mdhprsE370Jk8A29/n+DEdHuJ4NHBLDrz5fiEk+DMjZoMxEh4uAh55yIlFKIOMAUghOBUoozBgBKqZcajIhcz2OIiCiECMMIEIDI9XxdE7FYLIoiQBScd7oOY2jEYk6/T0RGLMYYe0nBkDHf9T6+fK3RbOdzGURcvHc/n8uUx0uXrtyYKJemJ8vzi8uFQjabTs8vLQPA2dMnLly66vTdd793rjI96QfBjpFfJjAiQGi02htbVcaZjKIgDBljVjzuuK4ZN7q9HuPM0GO+7wdBoGua4/QbzbYfBL7vA76sQ1ER6Zo2PTE+USoKIQr57K07C+mUrena9GQ5lbSFEKXimOt6xULOskwjFuOc75+ZQoaMs5fNheCTC/RgIAkhpIyIgDGGAEEYapqIIikER8QwjDQhABEAiBQAcs7DMKSXigwRd0ceO/5w0FbGcNDmwU9E/JwBEQgA6OWZWjsNE0Npn7x5ggKfugEAwO3vKPIYgY3ARmAjsBHYCGwENgIbgY3ARmAjsBHYLvlNKRWG0deojf5wSSdpmvakBPh0Bq2U+srqBSISqa9R9qurJru1iSHSAGOMdrL+F+o0Is7FV7OZkoox3Hn1CyABKCLaJUWLL/YZIKJhGEKIQYHnt6FSyvc9K5EWmkaknlFid+8iYrtV1TTdtNJEtL018Pgz6CkcaEfbt7RTDyLz3F7faT9V7XAxZ/nBSiRlwjIBKGFZlmk+pzqPCJ4f9PtuKpXUdY0UMYaKCB83TCklpRxqb0QWRVGn085k0kIILgQAA2ADPYlIgiRAUkoyzpVSang9e4MBgK5rmuJGLIYIDJlScmDMJ0YdbCtvA9Pgju9Az3UCz3Eg6iMSQBCEuq4ppQgwiCIzHrft5NAhQERCiFQqhYw3m41us953Pafv2kJLANPzFiU1jGLxmOm02oZlJdIZJeVewp8Y+oLJiXFNaARApBjjYRiSIilD3OldzgmFUlLXdGRMych3+4pUzIh/+P7Pr//2PxWpxZX1XD5/595yte3Ua+1cPidS1rtvvf33f/cPbr/LOd9rpmpa/NqVD279/qNf/e/567duTaZSiU7/z869WvjR4ZWeOnP8zVR6X9J3Utm8ktFzWmx77F78zW8eLC/m8sW4kdjcWN13YMbKZtJjBwg0ZIyQRf0mr91IlSaWF+61Nlfs8Zm5195z+z0AFKjcbkM3TCnDxbVHtx9uOM2ObRpAUspQkPwSr4QAQOm4mUrnJ7J2/NTRuGU7UXSx2Tn9b1eTB2erhbXavXvT0ycqh04SeS8yFAm2Vh7cvfyxbiYSprVwd4neeWu8MlOuvOq6figpBNFcuDxptbZur//2P/47ZfLjSQsZIyJEfn/l0cVbi8fm5pKZHPp+LpfVCPIJ006nAkO3k8kvcbgEABi1HbW2ki4VmtWaZdOB6XGn33NMS+PCDhM3b9yM2VOIz9owYLs9hyJl23alUmnW1h8u3zp5+rgeT/v9AChIWiJhxryHF7Oi1vWNuxcvZbPJxNSJZH5SyQgRgWS5lCuP5xFZMpUppBK5jN1o9Xq+mhgvGXHLj+jZ6/igqT1S5x9cXnFWIQ+iLDfCe9kx8+wrx+77rf+5eOWzlTUznQV6cedBRD//r4/GbBIxJlQoo6DTdJ1u186UmuufWt5Cs9a+Ov/w9HQhh2y1oxzPH3i9SIaVfQffeudPlessbdYct+cFUSVrl/PW6nrV4Wjp2o6/3suvAlAyn9ysByrozR2f2my3+tRLhq7r0MnDZ5eWH4xPTObSNiA8Y8+ADd2RiMKg167WGm3NsAM/MmPM7/tupy1YuHTzl/Wmw1SYyZgqMb7Z091O89L1BaFpRMAQQ8UfrNSK5akIEBgmGJbHxjQJ+XymODnpKSBSRDTY+1VKDdvDJunTvkKuKIp3LwTGuiVrWq0RdbnOjcTh4yfee/f7VjymFOELBcGISFEUY6o8XpDAri7Mtxpb1c2HK/fnZXdDC2BxtS4StqvY9c/uX7l2K/BDKRUAARHjotFozC8u9Dz51rdfO3boIKMIJa01XMMwXdfnTCCyWMzQBDfilhGPI2dPb9sTCB5l55w3juX+/OCERpDox6orzfWNWqtRq1W3zn9yrd3rD3rmBYaiYKzZ6zSwdzTDiuliqydX1jeiwL83f6u+teZ0ZLURrD68rmIZPXQ9r8+ANEMnBYCgpETOz5446mzcSUfJjWpzzQn5VvtQpZjWotsrm2bM+NW///OFix9npw6vrdwvFwtvv/OD6UoFAQem40JDZNK0O3AkNnEwN1sqXf+92elmssVSuZLJjzGkrWqNawbnumGyKAyfC4yIGOPVVs3p9VebjUJmnwpVN3Afra06TDfqfadT33i0dHx2Tjpu4G0Zlh36bpIjASCgVHKiXLrutucXPmOVqfuPOqhxoYlXZkvmeHG+G8TMGMtNTxwO7lx9/+alK58aU3Ozc5WDswREAIyxWm3N9fy4Fv+rH/0NAIWtxnfe+OHJ188lk+aFTz4MQqSIDpf2ZzLZD37xs3K5ePTU2aEzdtgCDRRnCA7EZC6UYv7eooijIYwjR04fqFQ+vXbZadXbzWYYRvVadWJ80mCRxvnj2pHJQKBy+1610UgmU1KpzU63Cal6B+Klkkgnebps0+/+KFU9+cOT19bsf/zJT//4+28PMgMu9I9+/cHtz27vixtLn5xv970kDz2WOHXm9Van9U8//dsAsbGkzUwcPvna9z78xc/OvHLsxJlvDwLLLwFDREVUSGdzduru/fW5/XN2KhOGfqk0mctmJydK9QdmrTyRYFG7H3n9HpG8sVx7tcI5QyLijG3U2lY6e+TU2evXbiw1Vp2O23L80PV0k1vxFGnxld+9/5N/+dd3vzUXnzx17E/eSN696Xkee7wotVebV8//UjswFhVyeiuanCmzfk8jRQJNEJErHTMIiekMU7Zx7My57a1JfB6LKdXtNHLp1MzMsc5WU9O0fD4DQMlUOiRkEJkay1rxdr8zOZZXCKbsCY4EAAiMQSDBJ/3w/v2h1w8WV+rdR/bMJNME6paBmgiC10+d8ORfSzs/Vp4uj4+dPfJjIx53Oj3OOQHsE/7xWHqx1daVCh2xvLyQMI2u56bsoon27NSj756AW61HNz/9JGXHM7k8kBrq84dZTKmrN26vrDc0q5pMJ7tuyBiahhFKbPdhtUM6+AkttlFtUBR4gTdpRjJ0ARABw0gdnC5e/HXrQr3W6Xi1tjuezxdyuTuLSwU/ipXK9Wb3wI//8sB33gYAAAkqIlKR3M5VEPCmfNA11y1+aH2zFpCq1aN2r/sXnpciSpmz41bNZL27qrbUMnORFgTRXmv90DkGYwdPHiMzYccLuaIfhIYuTMs2TJMAclOzIoFMBeUZDkr2PZdBpNk5UgoQlZRGIv2t775Z77hWTBxtNDud7qF9E+1uv+X5ZjaTL0/L0PUDH5Ehbi+x2yk9ApHKlGfrJ5cR8rxUMTlmLOKuX8xnGUOJ2Tq8KcZTshm8d+6obSayuYJSErYzjT2OQyBiFMkwDA3DUEoJTUNEIEJEAiICIkWKGGMEyHA7mUfEQRIQhZHve8lUHrnQdR2RESlE7YtaCAFFQRDsdPMgQ2OMtVtbmmbEzaSucUUiigJd50CoQClCkhEBcMYkCKVQYMg5Q8bDwCNC33P6Tjsej38eiAw9NTAIC6IwHBqwDNJEtccJOaUUUuSG4eOVgxFsZ5m0HS4hY593MCGQ2tZJBtFI3w0ZQymVlAwQ8IlIK5QSIUCgCDAKt1MBRDY0uxNfDKaAiHzfH3qa78nDH3sFek6v9fjwxyAkfB4JY3CijgLphYEPTxR+btWDBnhPWmL3Ag17KU3PoXx8dZXqed/wzDRuT+eBiEKwr6EN0h+o7JDTQU+D6bo+krhHYCOwEdgIbAQ2AhuBjcBGYCOwEdgIbAQ2AoPdYg7iN5EL/w8l4n4Q26eiZAAAAABJRU5ErkJggg=="
+    ],
+    "texts": [
+      "街景与早点\n01",
+      "早市的版面\n02",
+      "骑楼里的早晨"
+    ]
+  },
+  "mag": {
+    "answers": {
+      "layout-0001": {
+        "cover_crop": [
+          0.30434782608695654,
+          0,
+          0.6956521739130435,
+          1
+        ],
+        "cover_photo_id": "P2238830d7a3c388b",
+        "cover_title": "骑楼里的早晨",
+        "design_system": "magazine_v1",
+        "naming_evidence": {},
+        "pages": [
+          {
+            "items": [
+              {
+                "crop": [
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                "photo_id": "P2238830d7a3c388b",
+                "reason": "按章节顺序完整呈现照片",
+                "role": "hero"
+              },
+              {
+                "crop": [
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                "photo_id": "P131c61c8cd5d7a6b",
+                "reason": "按章节顺序完整呈现照片",
+                "role": "narrative"
+              }
+            ],
+            "layout_id": "D01",
+            "number": 1,
+            "reason": "等宽双横，保留章节内的连续画面",
+            "template": "magazine",
+            "text_sources": [
+              "P2238830d7a3c388b",
+              "P131c61c8cd5d7a6b"
+            ],
+            "title": "骑楼里的早晨"
+          }
+        ],
+        "reuse_reason": ""
+      },
+      "qa-0001": {
+        "page_reviews": [
+          {
+            "number": 1,
+            "status": "pass",
+            "reason": "上下两张横幅分别显示两种样式，保留完整页面。"
+          },
+          {
+            "number": "cover",
+            "status": "pass",
+            "reason": "沿用书稿书名，方窗保留中央早点页面，符合指定居中裁切。"
+          }
+        ],
+        "unresolved": []
+      }
+    },
+    "proofs": [
+      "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"
+    ],
+    "texts": [
+      "",
+      "骑楼里的早晨"
+    ]
+  }
+}
