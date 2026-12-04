@@ -6,19 +6,11 @@
 
 ## 怎么使用
 
-在 AI 助手中选择照片文件夹，或告诉它文件夹的位置，然后发送：
+在 WorkBuddy 或 Codex 里选好旅行照片文件夹，直接发送这一句：
 
-> 用这个技能，把「我的照片文件夹」做成照片书：https://github.com/wayneLin0525/travel-photobook-skill
+> 用 https://github.com/wayneLin0525/travel-photobook-skill 把我选的照片做成一本旅行杂志风照片书。
 
-在 WorkBuddy 里通过 GitHub 测试时，即使已经装过市场版，也可以直接发送下面这一句。
-
-> 请从 https://github.com/wayneLin0525/travel-photobook-skill 的 main 分支读取 skills/travel-photobook/SKILL.md，使用该目录里的启动器，把我选定的旅行照片文件夹做成一本旅行杂志风照片书。
-
-助手会从对应系统的公开发行包准备运行组件。安装之后，直接说：
-
-> 把这个文件夹做成照片书。
-
-不需要自己安装模型、整理照片或设置排版参数。有想法时，也可以顺便告诉它，例如“多保留家人的照片”。
+想用旅行纪实风，把句尾换成“旅行纪实风照片书”即可。助手读取[仓库中的 Skill](skills/travel-photobook/SKILL.md)，准备本机组件，从选片做到交付。第一次使用时，按宿主提示授权访问照片文件夹。
 
 ## 两种旅行照片书
 
